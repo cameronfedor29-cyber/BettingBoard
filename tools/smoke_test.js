@@ -28,6 +28,8 @@ const NET=/Failed to load resource|net::ERR|ERR_|fonts\.|Failed to fetch|Network
  await pg.click('#tabG').catch(e=>bad.push('could not open All games: '+e.message));await pg.waitForTimeout(500);
  const g=await pg.evaluate(()=>(document.getElementById('agb')||{textContent:'missing'}).textContent);
  ok(g!=='missing'&&!/undefined|NaN|null/.test(g),'All games shows undefined, NaN or null');
+ const gq=await pg.evaluate(()=>({bar:!!document.getElementById('gqs'),fn:typeof gqStage==='function'&&typeof gqRender==='function'}));
+ ok(gq.bar&&gq.fn,'the All games parlay bar or its code is missing');
  await pg.click('#tabPP').catch(e=>bad.push('could not open Player props: '+e.message));await pg.waitForTimeout(500);
  const pp=await pg.evaluate(()=>({shown:!!document.getElementById('viewPP')&&!document.getElementById('viewPP').hidden,body:!!document.getElementById('ppb')}));
  ok(pp.shown&&pp.body,'the Player props tab did not open');
