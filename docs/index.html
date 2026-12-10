@@ -104,6 +104,8 @@ button{font:inherit;cursor:pointer}
 #mdmsg:empty{display:none}
 #mdmsg{margin-top:6px}
 .pbx{border-left-color:var(--long)}.pbx .mdt{color:var(--long)}.pbx[hidden]{display:none}.pbs{display:flex;flex-direction:column;gap:6px}.pbs+.pbs{border-top:1px solid var(--line);margin-top:8px;padding-top:14px}.pbs p,.pbx p{margin:0;font-size:.92rem}.pbl{list-style:none;margin:0;padding:0}.pbl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px dashed var(--line);font-size:.92rem}.pbl li:first-child{border-top:0}.pbl .pbm{grid-column:1/-1;color:var(--mute);font-size:.8rem}
+.gpx{border-left-color:var(--solid)}.gpx .mdt{color:var(--solid)}
+#pbmsg:empty,#gpmsg:empty{display:none}#pbmsg,#gpmsg{margin-top:6px}
 #viewHist[hidden],#viewRec[hidden]{display:none}
 .hgt.hg4{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (min-width:640px){.hgt.hg4{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -863,8 +865,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <div class="penudge st0" id="perec" role="status" hidden></div>
 <div class="penudge" id="penudge" role="status" hidden></div>
 <div id="viewCard" role="tabpanel" aria-labelledby="tabC">
-<section class="mdl pbx" id="propsbox" aria-label="Player props" hidden><div id="pbbody"></div></section>
+<section class="mdl pbx" id="propsbox" aria-label="Player props" hidden><div id="pbbody"></div><p class="mdr" id="pbmsg" role="status"></p></section>
 <section class="mdl" id="midbox" aria-label="Mid-day lock of the day" hidden><div id="mdbody"></div><p class="mdr" id="mdmsg" role="status"></p></section>
+<section class="mdl pbx gpx" id="gpbox" aria-label="Parlay of the day" hidden><div id="gpbody"></div><p class="mdr" id="gpmsg" role="status"></p></section>
 <div class="pestale" id="pestale" role="status" hidden></div>
 <div class="strip" id="strip"></div>
 <div class="note"><b>Snapshot, not a live feed.</b> Prices were gathered earlier on Dec 10 (roughly 6:30 AM to 11:30 AM ET) and move constantly, so check the line before you bet. <details class="nts"><summary>What “play to” means</summary><p>Each card shows a “play to” price: if the line has moved past it, the edge is gone, so skip the bet. Cards marked “price unverified” had no confirmed number in my sources, so only the model-based cutoff is given.</p></details></div>
@@ -1452,15 +1455,15 @@ function kpk(s){
  return {s:s,id:p[0],g:gk,t:t,st:st,o:o,x:x}}
 function kst(d,c){if(c.g){var g=cgm(d,c.g),t=g?Date.parse(g.t):NaN;return isNaN(t)?Date.parse(d+'T12:00:00'+etOff(d)):t}return c.t}
 function klk(d,c){return Date.now()>=kst(d,c)}
-function kmeta(d,c){if(c.g){var g=cgm(d,c.g);return g?g.an+' at '+g.hn+' · '+ctm(Date.parse(g.t))+' · '+(CLN[g.l]||g.l):'Custom pick'}return 'Custom pick · starts '+ctm(c.t)}
+function kmeta(d,c){if(c.g){var g=cgm(d,c.g);return g?g.an+' at '+g.hn+' · '+ctm(Date.parse(g.t))+' · '+(CLN[g.l]||g.l):'Custom pick'}return (/^(Prop lock|Props parlay|Card parlay): /.test(c.x)?'Pick of the day':'Custom pick')+' · starts '+ctm(c.t)}
 function ckr(m){var o={},n=0;if(!m||typeof m!=='object'||Array.isArray(m))return o;Object.keys(m).forEach(function(k){var v=m[k];if(n<400&&/^[a-z0-9]{5}$/.test(k)&&(v==='W'||v==='L'||v==='P'||v==='')){o[k]=v;n++}});return o}
 function kmk(m){var o={},n=0;if(!m||typeof m!=='object'||Array.isArray(m))return o;Object.keys(m).forEach(function(k){var v=m[k];if(n<1500&&/^[A-Za-z0-9_-]{1,64}\.[a-z0-9]{5}$/.test(k)&&(v==='W'||v==='L'||v==='P')){o[k]=v;n++}});return o}
 function kself(pid){if(!pid||pid===UID)return PE.kr||{};var p=ALLP.filter(function(x){return x.id===pid})[0];return (p&&p.kr)||{}}
-function krs(pid,id){var q0=mdx()[id];if(q0)return {r:q0,by:'result'};var h0=GRD[(pid||'')+'.'+id];if(h0==='W'||h0==='L'||h0==='P')return {r:h0,by:'host'};var v=kself(pid)[id];return v==='W'||v==='L'||v==='P'?{r:v,by:'self'}:null}
-function kgrd(d,a,pid){var o=[];a.forEach(function(s){var c=kpk(s);if(!c||!klk(d,c))return;var m=krs(pid,c.id);if(m)o.push({b:s,o:c.o,u:1,r:m.r})});return o}
-function kdates(){var h0={},td=etToday();function add(n,pid){Object.keys(n||{}).forEach(function(d){if(d>td||h0[d])return;(n[d]||[]).forEach(function(s){if(s.charAt(0)!=='~')return;var c=kpk(s);if(c&&klk(d,c)&&krs(pid,c.id))h0[d]=1})})}
+function krs(pid,id,c){var q0=mdx()[id]||(c?gpRes(c):'');if(q0)return {r:q0,by:'result'};var h0=GRD[(pid||'')+'.'+id];if(h0==='W'||h0==='L'||h0==='P')return {r:h0,by:'host'};var v=kself(pid)[id];return v==='W'||v==='L'||v==='P'?{r:v,by:'self'}:null}
+function kgrd(d,a,pid){var o=[];a.forEach(function(s){var c=kpk(s);if(!c||!klk(d,c))return;var m=krs(pid,c.id,c);if(m)o.push({b:s,o:c.o,u:1,r:m.r})});return o}
+function kdates(){var h0={},td=etToday();function add(n,pid){Object.keys(n||{}).forEach(function(d){if(d>td||h0[d])return;(n[d]||[]).forEach(function(s){if(s.charAt(0)!=='~')return;var c=kpk(s);if(c&&klk(d,c)&&krs(pid,c.id,c))h0[d]=1})})}
  ALLP.forEach(function(p){add(p.n,p.id)});add(PE.n,UID||'');return h0}
-function kexp(d,b,pid){var c=kpk(b);if(!c)return null;var m=klk(d,c)?krs(pid,c.id):null,r=m?m.r:'';return {t:c.x+' ('+fo(c.o)+') custom pick',r:r,u:r?gu({r:r,o:c.o,u:1}):0}}
+function kexp(d,b,pid){var c=kpk(b);if(!c)return null;var m=klk(d,c)?krs(pid,c.id,c):null,r=m?m.r:'';return {t:c.x+' ('+fo(c.o)+') custom pick',r:r,u:r?gu({r:r,o:c.o,u:1}):0}}
 var KRN={W:'Won',L:'Lost',P:'Push'};
 function kbadge(m){return m?'<span class="kbd '+m.r+'" title="'+(m.by==='host'?'Marked by the host':m.by==='result'?'Graded from the final score':'Marked by the player')+'">'+KRN[m.r]+'</span>':'<span class="kbd n">Not marked</span>'}
 
@@ -1477,7 +1480,7 @@ function mdE(k){
  return {d:d,k:k,n:n,t:o.t==='Solid'?'Solid':'Lean',sp:mds(o.sp,40),tm:mds(o.tm,16),ts:Date.parse(o.ts),g:mds(o.g,80),b:b,o:ov,pl:mds(o.pl,40),be:mds(o.be,30),ck:mds(o.ck,60),w:mds(o.w,600),r:mds(o.r,400),s:s,dv:dvClean(o.dv),c:isFinite(c)?Math.max(0,Math.min(100,Math.round(c))):0,x:(o.x==='W'||o.x==='L'||o.x==='P')?o.x:lvMd(k,'x'),f:mds(o.f||lvMd(k,'f'),80)}}
 function mdId(d,n){return (n===2?'n':'m')+('0000'+Math.floor(Date.parse(d+'T00:00:00Z')/86400000).toString(36)).slice(-4)}
 var MDX=null,MDM='',MDT=null;
-function mdx(){if(!MDX){MDX={};try{Object.keys(MID).forEach(function(k){var e=mdE(k);if(e&&!e.z&&e.x)MDX[mdId(e.d,e.n)]=e.x})}catch(e){}}return MDX}
+function mdx(){if(!MDX){MDX={};try{Object.keys(MID).forEach(function(k){var e=mdE(k);if(e&&!e.z&&e.x)MDX[mdId(e.d,e.n)]=e.x})}catch(e){}try{Object.keys(PROPS||{}).forEach(function(d){var q=pbE(d);if(!q)return;if(q.lock&&q.lock.x)MDX[pbId(d,'p')]=q.lock.x;if(q.par&&q.par.x)MDX[pbId(d,'q')]=q.par.x})}catch(e){}}return MDX}
 function mdDay(d){var a=[mdE(d),mdE(d+'#2')].filter(function(x){return x}),p=a.filter(function(x){return !x.z});return p.length?p:a.slice(0,1)}
 function mdDates(){var h={};Object.keys(MID||{}).forEach(function(k){var e=mdE(k);if(e)h[e.d]=1});return Object.keys(h).sort()}
 function mdTxt(e){return ktx((e.n===2||mdE(e.d+'#2')?'Mid-day pick: ':'Mid-day lock: ')+e.b).replace(/\s+$/,'')}
@@ -1543,19 +1546,77 @@ function propsRender(){var box=el('propsbox'),body=el('pbbody');if(!box||!body)r
  if(e.lock){var k=e.lock;h+='<div class="pbs"><div class="mdc">Player props lock of the day · Confidence '+k.c+'/100 · '+k.t+'</div><div class="mdg">'+pesc((k.sp?k.sp+' · ':'')+(k.tm?k.tm+' · ':'')+k.g)+'</div><div class="mdb">'+pesc(k.p+': '+k.b)+'<small>'+pesc(fo(k.o))+'</small></div>';
   if(k.be||k.ck)h+='<div class="mdk">'+(k.be?'<span>Break-even <b>'+pesc(k.be)+'</b></span>':'')+(k.ck?'<span>Signal <b>'+pesc(k.ck)+'</b></span>':'')+'</div>';
   if(k.w||k.r||k.s.length)h+='<details class="why"><summary>Explanation</summary><div class="whb">'+(k.w?'<p>'+pesc(k.w)+'</p>':'')+(k.r?'<p><b>Risk:</b> '+pesc(k.r)+'</p>':'')+(k.s.length?'<div class="mds">'+k.s.map(function(x){return '<span>'+pesc(x)+'</span>'}).join('')+'</div>':'')+'</div></details>';
-  h+='<div class="mda">'+(k.x?pbRes(k.x,k.f):(now>=k.ts?'<span class="mdr">Started. Result pending.</span>':'<span class="mdr">Starts in '+mdCd(k.ts-now)+'</span>'))+'</div></div>'}
- if(e.par){var q=e.par;h+='<div class="pbs"><div class="mdc">Parlay of the day · '+q.legs.length+' legs</div><div class="mdb">'+pesc(fo(q.o))+'<small>combined price</small></div><ul class="pbl">'+q.legs.map(function(l){return '<li><span><b>'+pesc(l.p)+'</b> · '+pesc(l.b)+'</span><span>'+pesc(fo(l.o))+(l.x?' <span class="kbd '+l.x+'">'+KRN[l.x]+'</span>':'')+'</span><span class="pbm">'+pesc((l.tm?l.tm+' · ':'')+l.g)+(l.f?' · '+pesc(l.f):'')+'</span></li>'}).join('')+'</ul>';
+  h+='<div class="mda">'+(k.x?pbRes(k.x,k.f):(now>=k.ts?'<span class="mdr">Started. Result pending.</span>':'<span class="mdr">Starts in '+mdCd(k.ts-now)+'</span>'))+pbAct('lock',pbId(e.d,'p'),k.ts,!!k.x,now)+'</div></div>'}
+ if(e.par){var q=e.par;h+='<div class="pbs"><div class="mdc">Player props parlay of the day · '+q.legs.length+' legs</div><div class="mdb">'+pesc(fo(q.o))+'<small>combined price</small></div><ul class="pbl">'+q.legs.map(function(l){return '<li><span><b>'+pesc(l.p)+'</b> · '+pesc(l.b)+'</span><span>'+pesc(fo(l.o))+(l.x?' <span class="kbd '+l.x+'">'+KRN[l.x]+'</span>':'')+'</span><span class="pbm">'+pesc((l.tm?l.tm+' · ':'')+l.g)+(l.f?' · '+pesc(l.f):'')+'</span></li>'}).join('')+'</ul>';
   if(q.w||q.r||q.s.length)h+='<details class="why"><summary>Explanation</summary><div class="whb">'+(q.w?'<p>'+pesc(q.w)+'</p>':'')+(q.r?'<p><b>Risk:</b> '+pesc(q.r)+'</p>':'')+(q.s.length?'<div class="mds">'+q.s.map(function(x){return '<span>'+pesc(x)+'</span>'}).join('')+'</div>':'')+'</div></details>';
   var first=Math.min.apply(null,q.legs.map(function(l){return l.ts}));
-  h+='<div class="mda">'+(q.x?pbRes(q.x,''):(now>=first?'<span class="mdr">Games under way. Result pending.</span>':'<span class="mdr">First leg starts in '+mdCd(first-now)+'</span>'))+'</div></div>'}
+  h+='<div class="mda">'+(q.x?pbRes(q.x,''):(now>=first?'<span class="mdr">Games under way. Result pending.</span>':'<span class="mdr">First leg starts in '+mdCd(first-now)+'</span>'))+pbAct('par',pbId(e.d,'q'),first,!!q.x,now)+'</div></div>'}
  var rl=R.l.w+R.l.l+R.l.p,rp=R.p.w+R.p.l+R.p.p;
  if(rl)h+='<div class="mdr">Props lock record: '+R.l.w+'-'+R.l.l+'-'+R.l.p+' · '+su2(R.l.u)+' at one unit each</div>';
  if(rp)h+='<div class="mdr">Parlay record: '+R.p.w+'-'+R.p.l+'-'+R.p.p+' · '+su2(R.p.u)+' at one unit each</div>';
- h+='<p class="hint">Player props are not part of the Friends pick-em. A parlay needs every leg to win, so it loses more often than a single bet. Prices move and props can be pulled, so check the line before you bet. Information only, not advice. 21+. 1-800-GAMBLER.</p>';
+ h+='<p class="hint">Add a prop or the parlay to My slip and it counts as a custom pick. A parlay needs every leg to win, so it loses more often than a single bet. Prices move and props can be pulled, so check the line before you bet. Information only, not advice. 21+. 1-800-GAMBLER.</p>';
  box.hidden=false;if(body.dataset.h!==h){body.dataset.h=h;body.innerHTML=h}}
-function propsInit(){propsRender();setInterval(propsRender,30000)}
+function propsInit(){propsRender();setInterval(propsRender,30000);try{gpInit()}catch(e){}}
 function midInit(){el('midbox').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-md="add"]'):null;if(b)mdAdd(b.dataset.k)});midRender();setInterval(midRender,30000)}
 
+/* ===== Add the player prop and the parlays to the slip; a Parlay of the day from tonight's card ===== */
+function pbId(d,k){return k+('0000'+Math.floor(Date.parse(d+'T00:00:00Z')/864e5).toString(36)).slice(-4)}
+function pbPick(id,ts,o,tx){return '~'+id+'|t'+Math.floor(ts/1000)+'|'+o+'|'+ktx(tx)}
+function pbSur(n){n=String(n||'').replace(/\s+(Jr\.?|Sr\.?|II|III|IV)$/i,'').trim();var a=n.split(' ');return a[a.length-1]||n}
+function pbHas(id){var f=false;[KD(),etToday()].forEach(function(d){(PE.n[d]||[]).forEach(function(x){var c=kpk(x);if(c&&c.id===id)f=true})});return f}
+function pbAct(kind,id,ts,done,now){
+ if(pbHas(id))return '<span class="mdr" id="pbin-'+kind+'" tabindex="-1">✓ On your slip</span>';
+ if(done||now>=ts)return '';
+ return '<button type="button" class="chip on" data-pb="'+kind+'">'+(PE.nick&&PE.nick.length>=2?'Add to my slip':'Join to add to my slip')+'</button>'}
+var PBT=null;
+function pbSay(id,t){var m=el(id);if(!m)return;m.textContent=t;clearTimeout(PBT);PBT=setTimeout(function(){m.textContent=''},6000)}
+function gpPx(x){var v=String(x==null?'':x).replace(/−/g,'-'),m=v.match(/([+-]?\d{3,4})\s*$/);if(!m)return null;return pbO(parseInt(m[1],10))}
+function gpTx(l){return 'Card parlay: '+l.map(function(x){return x.b}).join(', ')}
+function gpAm(l){var d=1;l.forEach(function(x){d*=pbDec(x.o)});return pbAm(d)}
+function gpLegs(){var out=[],seen={};
+ for(var i=0;i<P.length&&out.length<3;i++){var p=P[i];if(!p||p.t==='Longshot')continue;var o=gpPx(p.px);if(o===null||o<-300||o>250)continue;
+  var g=String(p.g||'');if(!g||seen[g])continue;var ms=stMs(i);if(isNaN(ms))continue;
+  seen[g]=1;out.push({b:String(p.b),g:g,tm:String(p.tm||''),sp:String(p.sp||''),t:String(p.t||''),ts:ms,o:o,ap:/≈/.test(String(p.px))})}
+ while(out.length>2&&gpTx(out).length>60)out.pop();
+ if(out.length<2||ktx(gpTx(out))!==gpTx(out))return [];
+ return out}
+function gpRes(c){var m=/^Card parlay: (.+)$/.exec(c.x||'');if(!m||c.id.charAt(0)!=='g')return '';
+ var n=parseInt(c.id.slice(1),36);if(!isFinite(n))return '';var d;try{d=new Date(n*864e5).toISOString().slice(0,10)}catch(e){return ''}
+ var r=null;REC.forEach(function(x){if(x.d===d)r=x});if(!r)return '';
+ var hasL=false,all=true,anyW=false;
+ m[1].split(', ').forEach(function(b){var y=null;r.p.forEach(function(z){if(z.b===b)y=z});if(!y||!(y.r==='W'||y.r==='L'||y.r==='P')){all=false;return}if(y.r==='L')hasL=true;if(y.r==='W')anyW=true});
+ return hasL?'L':(all?(anyW?'W':'P'):'')}
+function gpRender(){var box=el('gpbox'),body=el('gpbody');if(!box||!body)return;
+ var L=gpLegs(),off=function(){box.hidden=true;body.innerHTML='';body.dataset.h=''};
+ if(L.length<2)return off();
+ var r=nrec()||lvRow(),now=Date.now(),stl=stale();
+ L.forEach(function(l){l.x='';if(r)r.p.forEach(function(y){if(y.b===l.b&&(y.r==='W'||y.r==='L'||y.r==='P'))l.x=y.r})});
+ if(stl&&!L.every(function(l){return l.x}))return off();
+ var hasL=false,all=true,anyW=false,dc=1,first=Infinity,ap=false;
+ L.forEach(function(l){if(l.x==='L')hasL=true;if(!l.x)all=false;if(l.x==='W')anyW=true;dc*=pbDec(l.o);if(l.ts<first)first=l.ts;if(l.ap)ap=true});
+ var x=hasL?'L':(all?(anyW?'W':'P'):''),id=pbId(NIGHT,'g'),
+ h='<div class="mdh"><span class="mdt"><span aria-hidden="true">🔗 </span>Parlay of the day</span><span class="mdc">'+pesc(sd(NIGHT))+'</span></div>'
+ +'<div class="pbs"><div class="mdc">'+L.length+' legs from tonight’s card, different games</div><div class="mdb">'+pesc((ap?'≈ ':'')+fo(pbAm(dc)))+'<small>combined price</small></div>'
+ +'<ul class="pbl">'+L.map(function(l){return '<li><span><b>'+pesc(l.b)+'</b> · '+pesc(l.g)+'</span><span>'+pesc((l.ap?'≈ ':'')+fo(l.o))+(l.x?' <span class="kbd '+l.x+'">'+KRN[l.x]+'</span>':'')+'</span><span class="pbm">'+pesc((l.tm?l.tm+' · ':'')+l.sp+' · '+l.t)+'</span></li>'}).join('')+'</ul>'
+ +'<div class="mdk"><span>Break-even <b>'+(100/dc).toFixed(1)+'%</b></span></div>'
+ +'<details class="why"><summary>Explanation</summary><div class="whb"><p>The highest-confidence picks on tonight’s card, one per game. Longshots and prices longer than -300 or +250 are left out. Each leg keeps its own reasoning and sources on its card.</p><p><b>Risk:</b> Every leg has to win, so one miss loses the parlay. The combined price multiplies the card prices, so check the real parlay price at your book.</p></div></details>'
+ +'<div class="mda">'+(x?pbRes(x,''):(now>=first?'<span class="mdr">Games under way. Result pending.</span>':'<span class="mdr">First leg starts in '+mdCd(first-now)+'</span>'))+(stl?'':pbAct('gp',id,first,!!x,now))+'</div></div>'
+ +'<p class="hint">A parlay needs every leg to win, so it loses more often than a single bet. Prices move, so check the line before you bet. Information only, not advice. 21+. 1-800-GAMBLER.</p>';
+ box.hidden=false;if(body.dataset.h===h)return;body.dataset.h=h;
+ var ae=document.activeElement,keep=ae&&body.contains(ae)&&ae.dataset&&ae.dataset.pb;body.innerHTML=h;
+ if(keep){var nb=body.querySelector('[data-pb="'+keep+'"]');if(nb)nb.focus()}}
+function pbAdd(kind){
+ if(!(PE.nick&&PE.nick.length>=2)){view('league');return}
+ var td=etToday(),e=pbE(td),id='',sx=null,say='pbmsg';
+ if(kind==='lock'&&e&&e.lock){var k=e.lock;id=pbId(td,'p');sx=pbPick(id,k.ts,k.o,'Prop lock: '+k.p+' '+k.b)}
+ else if(kind==='par'&&e&&e.par){var q=e.par;id=pbId(td,'q');sx=pbPick(id,Math.min.apply(null,q.legs.map(function(l){return l.ts})),q.o,'Props parlay: '+q.legs.map(function(l){return pbSur(l.p)}).join(', '))}
+ else if(kind==='gp'){var L=gpLegs();if(L.length<2||stale())return;id=pbId(NIGHT,'g');say='gpmsg';sx=pbPick(id,Math.min.apply(null,L.map(function(l){return l.ts})),gpAm(L),gpTx(L))}
+ if(!sx||pbHas(id))return;
+ var r=kadd(sx);
+ pbSay(say,r==='full'?'You’re at the '+PCAP+'-pick limit tonight. Remove one first.':r==='locked'?'That game already started.':r?'Couldn’t add that pick.':'Added to My slip.');
+ try{propsRender()}catch(e2){}try{gpRender()}catch(e2){}
+ var f=el('pbin-'+kind);if(f)f.focus()}
+function gpInit(){document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-pb]'):null;if(b&&(el('propsbox').contains(b)||el('gpbox').contains(b)))pbAdd(b.dataset.pb)});gpRender();setInterval(gpRender,30000)}
 /* ===== My history: your own graded picks for last night, 7 days and 30 days, by sport ===== */
 var HGW='n',HGO=false,SPL=ld('tb-sp',{});
 if(!SPL||typeof SPL!=='object'||Array.isArray(SPL))SPL={};
@@ -2797,11 +2858,11 @@ function msRender(){var b=el('mslb');if(!b||el('viewSlip').hidden)return;RXI=rxI
  if(MSH!==h||!b.hasChildNodes()){b.innerHTML=h;MSH=h}
  if(MSF){MSF=0;var f=b.querySelector('[data-lsr]')||el('mslh');if(f)f.focus()}
  try{fsRender()}catch(e){}}
-function krCtl(c){var m=krs(UID||'',c.id),hs=m&&m.by==='host',rs=m&&m.by==='result',me=m&&m.by==='self'?m.r:'';
+function krCtl(c){var m=krs(UID||'',c.id,c),hs=m&&m.by==='host',rs=m&&m.by==='result',me=m&&m.by==='self'?m.r:'';
  return '<div class="krr" role="group" aria-label="Result for '+pesc(c.x)+'"><span class="krl">'+(hs?'The host marked this '+KRN[m.r].toLowerCase()+'.':rs?'Graded from the final score: '+KRN[m.r].toLowerCase()+'.':'Mark the result')+'</span>'+(hs||rs?'':['W','L','P'].map(function(v){return '<button type="button" class="chip'+(me===v?' on':'')+'" data-kr="'+c.id+'" data-kv="'+v+'" aria-pressed="'+(me===v)+'">'+KRN[v]+'</button>'}).join(''))+'</div>'}
-function ksOld(){var o=[];Object.keys(PE.n).filter(function(d){return d!==KD()&&d<=etToday()}).sort().reverse().slice(0,14).forEach(function(d){(PE.n[d]||[]).forEach(function(s){var c=kpk(s);if(c&&klk(d,c)&&!krs(UID||'',c.id))o.push({d:d,c:c})})});return o.slice(0,12)}
+function ksOld(){var o=[];Object.keys(PE.n).filter(function(d){return d!==KD()&&d<=etToday()}).sort().reverse().slice(0,14).forEach(function(d){(PE.n[d]||[]).forEach(function(s){var c=kpk(s);if(c&&klk(d,c)&&!krs(UID||'',c.id,c))o.push({d:d,c:c})})});return o.slice(0,12)}
 function kset(id,v){if(v!=='W'&&v!=='L'&&v!=='P')return;var f=null;Object.keys(PE.n).forEach(function(d){(PE.n[d]||[]).forEach(function(s){var c=kpk(s);if(c&&c.id===id)f={d:d,c:c}})});
- if(!f||!klk(f.d,f.c))return;var m=krs(UID||'',id);if(m&&(m.by==='host'||m.by==='result'))return;
+ if(!f||!klk(f.d,f.c))return;var m=krs(UID||'',id,f.c);if(m&&(m.by==='host'||m.by==='result'))return;
  PE.kr=PE.kr||{};PE.kr[id]=PE.kr[id]===v?'':v;PE.kr=ckr(PE.kr);sv(PEK,PE);peRender();peSyncKr()}
 function peSyncKr(){if(!JOINED||!DB0||!UID||CANW===false)return;var u={kr:ckr(PE.kr),t:Date.now()};
  PWN++;PWQ=PWQ.then(function(){return DB0.doc('players/'+UID).update(u)}).then(function(){PWN--;PMSG=''},function(e){PWN--;peFail(e)}).then(peRender)}
@@ -2861,14 +2922,14 @@ function kbRender(force){var box=el('lcb');if(!box)return;
   +'<p class="hint">Use the price from your sportsbook. It’s the honor system: the pick locks when the game starts, then you mark it won, lost or a push under Your picks. The host can overrule a mark.</p></div>';
  kbPrev()}
 function kfRender(){var box=el('lkf');if(!box)return;var rows=[],hid=0;
- PLY.forEach(function(p){if(p.id===UID)return;(p.n[KD()]||[]).forEach(function(s){var c=kpk(s);if(!c)return;if(klk(KD(),c))rows.push({p:p,c:c,m:krs(p.id,c.id)});else hid++})});
+ PLY.forEach(function(p){if(p.id===UID)return;(p.n[KD()]||[]).forEach(function(s){var c=kpk(s);if(!c)return;if(klk(KD(),c))rows.push({p:p,c:c,m:krs(p.id,c.id,c)});else hid++})});
  if(!rows.length&&!hid){box.innerHTML='';box.dataset.h='';box.hidden=true;return}
  rows.sort(function(a,b){return kst(KD(),a.c)-kst(KD(),b.c)||(a.p.nick<b.p.nick?-1:1)});
  box.hidden=false;
  var fh='<h3 class="kfh">Friends’ custom picks</h3>'+(rows.length?'<div class="kfl">'+rows.map(function(o){return '<div class="kfr"><span>'+av(o.p.nick,o.p.id,'sm')+'<b>'+pesc(pdn(o.p))+'</b> '+pesc(o.c.x+' '+fo(o.c.o))+'</span>'+kbadge(o.m)+'</div>'}).join('')+'</div>':'')+(hid?'<p class="hint" style="margin:6px 0 0">'+hid+(hid===1?' custom pick is':' custom picks are')+' still open. Names show when each one starts.</p>':'');
  if(box.dataset.h!==fh){box.dataset.h=fh;box.innerHTML=fh}}
 function khm(pid,id){var h=GRD[pid+'.'+id];return h==='W'||h==='L'||h==='P'?h:''}
-function khList(){var o=[],td=etToday();ALLP.forEach(function(p){Object.keys(p.n).sort().reverse().slice(0,14).forEach(function(d){if(d>td)return;p.n[d].forEach(function(s){var c=kpk(s);if(!c||!klk(d,c))return;var m=krs(p.id,c.id),sm=kself(p.id)[c.id];var hm=khm(p.id,c.id);o.push({p:p,d:d,c:c,m:m,sm:(sm==='W'||sm==='L'||sm==='P')?sm:'',hm:hm,cf:!!(m&&m.by==='result'&&hm&&hm!==m.r)})})})});
+function khList(){var o=[],td=etToday();ALLP.forEach(function(p){Object.keys(p.n).sort().reverse().slice(0,14).forEach(function(d){if(d>td)return;p.n[d].forEach(function(s){var c=kpk(s);if(!c||!klk(d,c))return;var m=krs(p.id,c.id,c),sm=kself(p.id)[c.id];var hm=khm(p.id,c.id);o.push({p:p,d:d,c:c,m:m,sm:(sm==='W'||sm==='L'||sm==='P')?sm:'',hm:hm,cf:!!(m&&m.by==='result'&&hm&&hm!==m.r)})})})});
  o.sort(function(a,b){return (a.m&&!a.cf?1:0)-(b.m&&!b.cf?1:0)||(a.d<b.d?1:a.d>b.d?-1:0)||(a.p.nick<b.p.nick?-1:a.p.nick>b.p.nick?1:0)});return o}
 function khw(pid,id,r){if(!DB0||!ADM)return;var key=pid+'.'+id,g=Object.assign({},GRD),old=GRD;if(r)g[key]=r;else delete g[key];GRD=g;KMSG='';PWN++;peRender();
  PWQ=PWQ.then(function(){return DB0.doc('league/grades').set({v:1,r:g,t:Date.now()})}).then(function(){PWN--},function(e){PWN--;GRD=old;KMSG='Could not save that result ('+(e&&e.code?e.code:'unknown error')+').'}).then(peRender)}
@@ -3091,7 +3152,7 @@ function hostui(){
 function hlv(){var l=1;[].forEach.call(document.querySelectorAll('h1,h2,h3'),function(h){var vis=h.getClientRects().length>0,lv;
  if(h.tagName==='H1')lv=1;else if(h.tagName==='H2')lv=2;else lv=h.parentNode&&h.parentNode.classList&&h.parentNode.classList.contains('panel')?2:Math.min(3,l+1);
  if(h.tagName==='H3')h.setAttribute('aria-level',String(lv));if(vis)l=lv})}
-function peRender(){lgApply();pest();try{midRender()}catch(e){}try{if(!el('viewHist').hidden)hgRender()}catch(e){}try{if(!el('viewRec').hidden)rcRender()}catch(e){}try{if(!el('viewGames').hidden)agRender()}catch(e){}
+function peRender(){lgApply();pest();try{midRender()}catch(e){}try{propsRender()}catch(e){}try{gpRender()}catch(e){}try{if(!el('viewHist').hidden)hgRender()}catch(e){}try{if(!el('viewRec').hidden)rcRender()}catch(e){}try{if(!el('viewGames').hidden)agRender()}catch(e){}
  var canSave=DB0&&UID&&CANW!==false,ns=prs(),rows=prows(ns);
  el('pejoin').textContent=!canSave?'Save nickname':(JOINED&&lgHas())?'Update nickname':jlab();
  el('peadm').hidden=!(ADM&&DB0);el('hadd').hidden=!(ADM&&DB0);phost();
