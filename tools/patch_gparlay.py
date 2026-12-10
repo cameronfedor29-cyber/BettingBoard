@@ -22,6 +22,9 @@ rep("1-800-GAMBLER.</p>\n</section>\n</div>\n<div id=\"viewPP\"",
 
 # ---------- pick format: a parlay of game bets carries its legs in the hidden tail (G:YYMMDD:legs) ----------
 rep("if(!ppTail(ma))return null","if(!(ppTail(ma)||gqTail(ma)))return null")
+rep("function ktx(s){return String(s==null?'':s)","function ktx(s,n){return String(s==null?'':s)")
+rep(".replace(/\\s+/g,' ').trim().slice(0,60)}\nfunction kpk(s){",".replace(/\\s+/g,' ').trim().slice(0,n||60)}\nfunction kpk(s){")
+rep("if(x.length<3||x!==ktx(x))return null;\n return {s:s,id:p[0]","if(x.length<3||x!==ktx(x,ma?110:60))return null;\n return {s:s,id:p[0]")
 rep("s.indexOf('"+BS+"u00a6')>0?190:110","s.indexOf('"+BS+"u00a6')>0?270:110")
 rep("b=b.slice(0,ty==='~'?190:60)","b=b.slice(0,ty==='~'?270:60)")
 rep("(c?gpRes(c)||ppRes(c):'')","(c?gpRes(c)||ppRes(c)||gqRes(c):'')")

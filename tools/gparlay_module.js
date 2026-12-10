@@ -9,7 +9,7 @@ function gqLegT(l,f){var tm=function(ab){return f===0?gqNick(ab===l.a?l.an:l.hn,
  if(l.m==='S')return tm(l.sd)+' '+(l.ln>0?'+':'')+l.ln;
  return (f===0?(l.sd==='O'?'Over ':'Under '):(l.sd==='O'?'o':'u'))+l.ln+' '+l.a+'@'+l.h}
 function gqTx(L){var i,x;
- for(i=0;i<3;i++){x='Parlay: '+L.map(function(l){return gqLegT(l,i)}).join(i===2?'+':' + ');if(x.length<=60&&ktx(x)===x)return x}
+ for(i=0;i<3;i++){x='Parlay: '+L.map(function(l){return gqLegT(l,i)}).join(i===2?'+':' + ');if(x.length<=110&&ktx(x,110)===x)return x}
  return 'Parlay: '+L.length+' game bets'}
 function gqMa(L,d){return 'G:'+d.slice(2).replace(/-/g,'')+':'+L.map(function(l){return l.k+'/'+l.m+'/'+l.sd+(l.m==='M'?'':'/'+l.ln)}).join(',')}
 function gqTail(ma){if(typeof ma!=='string')return null;var m=/^G:(\d{2})(\d{2})(\d{2}):(.+)$/.exec(ma);if(!m)return null;var mo=+m[2],dy=+m[3];if(mo<1||mo>12||dy<1||dy>31)return null;

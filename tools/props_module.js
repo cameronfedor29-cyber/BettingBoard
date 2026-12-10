@@ -73,11 +73,11 @@ function ppSur(l,w){var n=pbSur(l.nm||l.sn);return n.length>w?n.slice(0,w-1)+'.'
 function ppTx(L){var o=[],i,j;
  if(L.length===1){var l=L[0];
   var vs=[ppLegT(l)+' ('+l.k+')',ppLegT(l,false)+' ('+l.k+')',ppLegT(l),ppLegT(l,false)];
-  for(i=0;i<vs.length;i++)if(vs[i].length<=60&&ktx(vs[i])===vs[i])return vs[i];return null}
- var ws=[12,9,7,5];
+  for(i=0;i<vs.length;i++)if(vs[i].length<=110&&ktx(vs[i],110)===vs[i])return vs[i];return null}
+ var ws=[12,9,7,5,4];
  for(i=0;i<ws.length;i++)for(j=0;j<2;j++){var x='Parlay: '+L.map(function(l){var s=ppSt(l.lc,l.sk),c=l.c==='g'?l.l+'+':(j===0?(l.c==='o'?'Over ':'Under ')+l.l:(l.c==='o'?'o':'u')+l.l);return ppSur(l,ws[i])+' '+c+' '+(s?s[2]:l.sk)}).join(' + ');
-  if(x.length<=60&&ktx(x)===x)return x}
- return null}
+  if(x.length<=110&&ktx(x,110)===x)return x}
+ return 'Parlay: '+L.length+' player props'}
 function ppMa(L){return L[0].lc+':'+L.map(function(l){return l.aid+'.'+l.sk+'.'+l.c+l.l}).join(',')}
 function ppHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul?Math.imul(h,16777619):(h*16777619)>>>0}return (h>>>0)}
 function ppId(raw){return 'x'+('0000'+(ppHash(raw)%1679616).toString(36)).slice(-4)}
