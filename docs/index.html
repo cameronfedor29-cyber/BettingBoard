@@ -2607,7 +2607,7 @@ function ppInput(e){var t=e.target;if(!t||!t.classList||!t.classList.contains('p
  if(se){se.textContent=P.er||'';se.hidden=!P.er}
  var sm=document.querySelector('#pps .ppsm');if(sm)sm.textContent=PPS.length>1?(t2.ap?'≈ ':'')+fo(t2.am)+' parlay':(PPS[0].est?'≈ ':'')+fo(PPS[0].o);
  var cp=document.querySelector('#pps .ppipp');if(cp&&!PPU.ppt&&t.dataset.ppi!=='p')cp.value=fo(t2.am)}
-function ppInit(){var b=el('tabPP');if(b&&!ppOn())b.hidden=true;var vw=el('viewPP');if(!vw)return;
+function ppInit(){var b=el('tabPP');if(b&&!ppOn())b.hidden=true;if(b)b.addEventListener('click',function(){view('pp')});var vw=el('viewPP');if(!vw)return;
  vw.addEventListener('click',ppClick);vw.addEventListener('input',ppInput);
  setInterval(function(){try{ppRender()}catch(e){}},30000);setInterval(function(){try{ppPump()}catch(e){}},60000)}
 /* ===== All games tab ===== */
