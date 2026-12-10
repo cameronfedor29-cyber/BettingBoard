@@ -18,7 +18,7 @@ service cloud.firestore {
     // an entry as added by hand, which skips approval.
     function okPlayer() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['v', 'nick', 'n', 't', 'g', 'mk', 'ev', 'rx', 'nt', 'kr'])
+      return d.keys().hasOnly(['v', 'nick', 'n', 't', 'g', 'mk', 'ev', 'sh', 'rx', 'nt', 'kr'])
         && d.nick is string && d.nick.size() >= 2 && d.nick.size() <= 16
         && d.n is map
         && d.g is list && d.g.size() <= 8;

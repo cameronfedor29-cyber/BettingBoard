@@ -732,7 +732,12 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 @media(max-width:639px){#perec span{flex:1 1 100%}}
 #fstm:empty{display:none}
 #fstm{margin:0 0 10px;font-weight:600}
-.evrow{padding:0 16px 14px}.evrow[hidden]{display:none}
+.evrow{padding:0 16px 14px}.evrow[hidden]{display:none}.evrow.ev2{padding:0}
+.lsr .shw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;font-size:.88rem;color:var(--mute)}
+.lsr .shw .chip{grid-column:auto;grid-row:auto;min-height:34px}.lsr .shd{font-weight:700;color:var(--solid);white-space:nowrap}
+.cml{list-style:none;margin:0;padding:0}.cmr .fsb,.cmr .tlb{grid-column:2;grid-row:1/3;align-self:center}
+.cmr .cmw{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:.88rem;color:var(--mute)}
+.cmr .avs{display:inline-flex;align-items:center}.cmr .avs .av{margin-left:-6px}.cmr .avs .av:first-child{margin-left:0}
 .sxl{list-style:none;margin:4px 0 0;padding:0}
 .sxi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
 .sxi:first-child{border-top:0}
@@ -989,7 +994,9 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <div class="bd" id="lboard"></div>
 <div class="lsn" id="lsn" role="group" aria-label="League sections"><button type="button" data-sec="play" class="on" aria-pressed="true">Play</button><button type="button" data-sec="board" aria-pressed="false">Standings</button><button type="button" data-sec="feed" aria-pressed="false">Feed</button><button type="button" data-sec="season" aria-pressed="false">Season</button><button type="button" data-sec="me" aria-pressed="false">Me</button><button type="button" data-sec="set" aria-pressed="false" hidden>Settings</button></div>
 <div class="lsc" data-sec="play" id="lsc-play">
-<section class="panel" id="lslip" aria-labelledby="lslh"><div class="lsh"><h3 id="lslh">Your picks tonight</h3><span class="lcn" id="lslc"></span></div><div id="lslb"></div><p class="hint" id="lsls"></p></section>
+<section class="panel" id="lslip" aria-labelledby="lslh"><div class="lsh"><h3 id="lslh">Your picks tonight</h3><span class="lcn" id="lslc"></span></div><div id="lslb"></div><p class="hint" id="lsls"></p><div class="evrow ev2" id="evrow2" hidden></div></section>
+<section class="panel" id="cmbp" aria-labelledby="cmbh" hidden><div class="lsh"><h3 id="cmbh">Community picks</h3><span class="lcn" id="cmbc"></span></div>
+<p class="hint" id="cmbs" style="margin:0 0 6px"></p><p class="msg" id="cmbm" role="status"></p><div id="cmbb"></div></section>
 <div class="lpk" id="lpkseg" role="group" aria-label="Which picks to browse"><button type="button" data-v="top" class="on" aria-pressed="true">The picks</button><button type="button" data-v="all" aria-pressed="false">All games<span id="lpkn"></span></button></div>
 <div class="panel" id="lpk10"><h3>Tonight’s picks</h3><div id="lslate"></div></div>
 <section class="panel" id="lmore" hidden aria-labelledby="lmh"><h3 id="lmh">All games tonight</h3>
@@ -1614,7 +1621,7 @@ function fsb(x,p,d0){
  if(x.tl){if(fsMy(x.s,d0))return '<span class="fsb tld">On your slip</span>';
   return '<button type="button" class="chip tlb" data-tail="'+pesc(x.s)+'" data-tn="'+pesc(pdn(p))+'" aria-label="Tail '+pesc(pdn(p))+': '+pesc(x.t)+'">'+(fsSwap(x.s,d0)?'Swap to this':'Tail')+'</button>'}
  return '<span class="fsb '+(x.r==='W'?'pos':x.r==='L'?'neg':x.ip?'lvp':'')+'">'+(x.r?KRN[x.r]+(x.r==='P'?'':' '+su2(x.g)):x.ip?'In play':'Started')+'</span>'+(x.ip&&!x.r?' <span class="lvs">'+pesc(lvIpTx(x.ip))+'</span>':'')}
-function ftm(m){FTM=m;var e=el('fstm');if(e)e.textContent=m;clearTimeout(FTT);if(m)FTT=setTimeout(function(){FTM='';var f=el('fstm');if(f)f.textContent=''},7000)}
+function ftm(m){FTM=m;var e=el('fstm'),e2=el('cmbm');if(e)e.textContent=m;if(e2)e2.textContent=m;clearTimeout(FTT);if(m)FTT=setTimeout(function(){FTM='';var f=el('fstm'),f2=el('cmbm');if(f)f.textContent='';if(f2)f2.textContent=''},7000)}
 function ftail(s,nk){var d0=KD(),c=cpk(s),k=c?null:kpk(s),r='',ix=-1,t='';
  if(fsLk(s,d0)){ftm('That game already started, so it can’t be added.');return}
  if(fsMy(s,d0)){ftm('That pick is already on your slip.');return}
@@ -1624,15 +1631,56 @@ function ftail(s,nk){var d0=KD(),c=cpk(s),k=c?null:kpk(s),r='',ix=-1,t='';
  if(r==='full'){ftm('Your slip is full ('+PCAP+' picks). Remove one first.');return}
  if(r==='locked'){ftm('That game already started, so it can’t be added.');return}
  if(r){ftm('Couldn’t add that pick.');return}
- tlSet(d0,s,nk);ftm('Added '+t+' to your slip, tailing '+(nk||'your friend')+'.');try{msRender()}catch(e){}}
+ tlSet(d0,s,nk);ftm('Added '+t+' to your slip, tailing '+(nk||'your friend')+'.');try{msRender()}catch(e){}try{cmbRender()}catch(e){}}
 /* early share switch */
-function evRender(){var e=el('evrow');if(!e)return;
+function evRender(){['evrow','evrow2'].forEach(function(id){var e=el(id);if(!e)return;
  var can=!!(DB0&&UID&&CANW!==false&&JOINED&&lgIn());
  if(!can){e.hidden=true;e.dataset.h='';e.innerHTML='';return}
- var on=!!PE.ev,h='<div class="apr"><div><b>Share my picks early</b><span class="jss">'+(on?'Friends in your league can see your picks before the games start and tail them with one tap.':'Your picks stay hidden until each game starts. Turn this on to let friends see them early and tail them.')+'</span></div><button type="button" class="sw" id="evsw" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Share my picks early"><i></i></button></div>';
- e.hidden=false;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}}
+ var on=!!PE.ev,h='<div class="apr"><div><b>Share all my picks early</b><span class="jss">'+(on?'Friends in your league can see all your picks now and tail them with one tap.':'Your picks stay hidden until each game starts. Turn this on to share every pick now, or tap Share with friends on a single pick.')+'</span></div><button type="button" class="sw"'+(id==='evrow'?' id="evsw"':'')+' data-evsw="1" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="Share all my picks early"><i></i></button></div>';
+ e.hidden=false;if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}})}
 function peEv(v){PE.ev=v?1:0;sv(PEK,PE);evRender();if(!JOINED||!DB0||!UID||CANW===false)return;
  PWN++;PWQ=PWQ.then(function(){return DB0.doc('players/'+UID).update({ev:PE.ev})}).then(function(){PWN--;PMSG=''},function(e){PWN--;peFail(e)}).then(peRender)}
+/* share one pick early (sh) or all of them (ev). sh keys match notes and reactions: night~hash of the pick text */
+var ESD=0,ESF='',CMH='';
+function eshKey(d0,s){return d0+'~'+rxHash(s)}
+function eshClean(m){var o={},n=0;if(!m||typeof m!=='object'||Array.isArray(m))return o;
+ Object.keys(m).forEach(function(k){var v=m[k];if(n<240&&/^\d{4}-\d{2}-\d{2}~[a-z0-9]{6}$/.test(k)&&(v===1||v===0)){o[k]=v;n++}});
+ return xPrune(o,function(k){return k.split('~')[0]},120)}
+function pSh(){if(!PE.sh||typeof PE.sh!=='object'||Array.isArray(PE.sh))PE.sh={};return PE.sh}
+function eshOf(p,d0,s){return !!(p.ev||(p.sh&&p.sh[eshKey(d0,s)]===1))}
+function eshCan(){return !!(DB0&&UID&&CANW!==false&&JOINED&&lgIn())}
+function eshRow(s,lk,t){if(lk||!eshCan())return '';
+ if(PE.ev)return '<div class="shw"><span class="shd">Shared</span><span>All your picks are shared. Turn off Share all to choose pick by pick.</span></div>';
+ var on=eshOf({sh:PE.sh},KD(),s);
+ return '<div class="shw"><button type="button" class="chip shb'+(on?' on':'')+'" data-shr="'+pesc(s)+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+(on?'Shared':'Share with friends')+': '+pesc(t)+'">'+(on?'Shared <span aria-hidden="true">✓</span>':'Share with friends')+'</button><span>'+(on?'Friends can see it and tail it.':'Hidden until the game starts.')+'</span></div>'}
+function eshPrune(d){var m=PE.sh;if(!m||typeof m!=='object'||Array.isArray(m))return false;var keep={},ch=false;
+ (PE.n[d]||[]).forEach(function(s){keep[eshKey(d,s)]=1});
+ Object.keys(m).forEach(function(k){if(k.slice(0,10)===d&&m[k]===1&&!keep[k]){m[k]=0;ch=true}});if(ch)sv(PEK,PE);return ch}
+function eshTap(s){var d0=KD();if(!eshCan()||PE.ev||fsLk(s,d0)||(PE.n[d0]||[]).indexOf(s)<0)return;
+ var k=eshKey(d0,s),m=Object.assign({},eshClean(pSh()));m[k]=m[k]===1?0:1;PE.sh=eshClean(m);sv(PEK,PE);ESF=s;eshSync();eshAll()}
+function eshSync(){if(!eshCan())return;ESD=1;PWN++;
+ PWQ=PWQ.then(function(){return DB0.doc('players/'+UID).update({sh:eshClean(PE.sh)})}).then(function(){PWN--;ESD=0;PMSG=''},function(e){PWN--;ESD=0;peFail(e)}).then(peRender)}
+function eshFocus(){if(!ESF)return;var s=ESF;ESF='';[].some.call(document.querySelectorAll('[data-shr]'),function(b){if(b.dataset.shr===s&&!b.closest('[hidden]')){b.focus();return true}})}
+function eshAll(){try{lsRender()}catch(e){}try{msRender()}catch(e){}try{cmbRender()}catch(e){}try{fsRender()}catch(e){}eshFocus()}
+function pkMeta(d0,s){var c=cpk(s);if(c)return cmeta(d0,c);var k=kpk(s);if(k)return kmeta(d0,k);var ix=-1;P.forEach(function(q,i){if(q.b===s)ix=i});return ix>=0?P[ix].g+' · '+P[ix].tm:''}
+function cmbRender(){var sec=el('cmbp');if(!sec)return;
+ if(!(DB0&&UID&&PST==='ready'&&JOINED&&lgIn())){sec.hidden=true;return}
+ sec.hidden=false;
+ var d0=KD(),g={},list=[],me0={id:UID,nick:PE.nick};
+ PLY.forEach(function(p){var me=p.id===UID,q=me?{id:UID,nick:PE.nick,ev:PE.ev,sh:PE.sh,n:PE.n}:p;
+  fsRows(q,d0).vis.forEach(function(x){if(!x.tl)return;var e=g[x.s];
+   if(!e){e=g[x.s]={s:x.s,t:x.t,px:x.px,st:x.st,mt:pkMeta(d0,x.s),who:[],me:false,p:null,x:x};list.push(e)}
+   if(me)e.me=true;else{e.who.push(p);if(!e.p)e.p=p}})});
+ list.sort(function(a,b){return (a.st-b.st)||((b.who.length+(b.me?1:0))-(a.who.length+(a.me?1:0)))});
+ var h=list.length?'<ul class="cml">'+list.map(function(e){
+   var who=e.who.slice().sort(function(a,b){var x=pdn(a).toLowerCase(),y=pdn(b).toLowerCase();return x<y?-1:x>y?1:0}),
+    all=(e.me?[me0]:[]).concat(who),names=(e.me?['You']:[]).concat(who.map(pdn));
+   return '<li class="lsr cmr"><div><b>'+pesc(e.t)+'</b>'+(e.px?'<span class="slp">'+pesc(e.px)+'</span>':'')+'</div><div class="slm">'+pesc(e.mt)+'</div>'+(e.p?fsb(e.x,e.p,d0):'')
+    +'<div class="cmw"><span class="avs">'+all.slice(0,4).map(function(p){return av(p.nick,p.id,'sm')}).join('')+'</span><span>Shared by '+names.map(pesc).join(', ')+'</span></div></li>'}).join('')+'</ul>'
+  :'<p class="hint" style="margin:6px 0 0">Nobody has shared a pick for tonight yet. Tap Share with friends on one of your picks to start the board.</p>';
+ el('cmbc').textContent=list.length?list.length+(list.length===1?' pick':' picks'):'';
+ el('cmbs').textContent='Picks friends chose to share before the game starts. Tail one to add it to your slip. Each pick locks when its game starts.';
+ var b=el('cmbb');if(CMH!==h||!b.hasChildNodes()){b.innerHTML=h;CMH=h}}
 /* badges, from graded picks only */
 function bdSet(s,cr){var g=s.g||[],per=0,bo=0,run=0,best=0,pc=(s.w||0)+(s.l||0),ws=s.ws||0;
  g.forEach(function(x,j){if(x.k>0){run++;if(run>best)best=run}else run=0;
@@ -1727,7 +1775,10 @@ function shRender(){var box=el('shb');if(!box)return;
  if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h}}
 function socRender(){rcpRender();bdgRender();evRender();if(!el('viewHist').hidden)shRender()}
 el('fslb').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-tail]'):null;if(!b)return;ftail(b.dataset.tail,b.dataset.tn||'')});
-el('evrow').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('#evsw'):null;if(b)peEv(!PE.ev)});
+['evrow','evrow2'].forEach(function(id){el(id).addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-evsw]'):null;if(b)peEv(!PE.ev)})});
+el('cmbb').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-tail]'):null;if(!b)return;ftail(b.dataset.tail,b.dataset.tn||'')});
+function eshClick(e){var b=e.target.closest?e.target.closest('[data-shr]'):null;if(b)eshTap(b.dataset.shr)}
+el('lslb').addEventListener('click',eshClick);el('mslb').addEventListener('click',eshClick);
 el('perec').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-rcb]'):null;if(!b||!RCR)return;RCD=RCR.d;sv('tb-rcd',RCD);if(b.dataset.rcb==='see'){view('slip');var nr=el('nrp');if(nr&&!nr.hidden){try{nr.scrollIntoView({block:'start'})}catch(e){}var nh=el('nrph');if(nh){nh.tabIndex=-1;try{nh.focus({preventScroll:true})}catch(e){nh.focus()}}}}else rcpBan()});
 el('rcimgb').addEventListener('click',rcpImg);
 el('rcgo').addEventListener('click',function(){view('league');lsec('board')});
@@ -2474,7 +2525,7 @@ function peToggle(i){if(pelk(i))return;var b=P[i].b,a=(PE.n[NIGHT]||[]).slice(),
  if(a.length)PE.n[NIGHT]=a;else delete PE.n[NIGHT];
  sv(PEK,PE);peRender();peSync(NIGHT)}
 function peFail(e){var ec=e&&e.code!=null?String(e.code):'';if(ec==='invalid_argument'||/permission|forbidden|denied|unauth|not_?allowed|read_?only|not_?granted/i.test(ec)){CANW=false;PMSG=''}else PMSG='Couldn’t sync with the board just now. Your picks are saved on this device.'}
-function peSync(d){if(!JOINED||!DB0||!UID||CANW===false)return;var u={nick:PE.nick,n:{},t:Date.now()};u.n[d]=(PE.n[d]||[]).slice();
+function peSync(d){if(!JOINED||!DB0||!UID||CANW===false)return;var u={nick:PE.nick,n:{},t:Date.now()};u.n[d]=(PE.n[d]||[]).slice();if(eshPrune(d))u.sh=eshClean(PE.sh);
  PWN++;PWQ=PWQ.then(function(){return DB0.doc('players/'+UID).update(u)}).then(function(){PWN--;PMSG=''},function(e){PWN--;peFail(e)}).then(peRender)}
 function pauth(m){try{if(window.bbAuth&&bbAuth.open)bbAuth.open(m)}catch(e){}}
 function pout(){return PST==='off'&&!UID}
@@ -2615,7 +2666,7 @@ function lsItems(){var d0=KD(),a=PE.n[d0]||[],o=[];
 function lsRender(){var b=el('lslb');if(!b)return;var it=lsItems(),n=it.length;it.forEach(function(x){x.ip=x.lk?lvIp(lvKey(KD(),x.s)):null});
  el('lslc').textContent=n?n+(n===1?' pick':' picks'):'';
  var old=ksOld();
- var lh=(n?'<ul>'+it.map(function(x){return '<li class="lsr"><div><b>'+pesc(x.t)+'</b>'+(x.px?'<span class="slp">'+pesc(x.px)+'</span>':'')+'</div><div class="slm">'+pesc(x.mt)+'</div>'+lvLine(x)+(x.lk?lkPill(x):'<button type="button" class="chip" data-lsr="'+pesc(x.s)+'" aria-label="Remove '+pesc(x.t)+'">Remove</button>')+(x.k&&x.lk?krCtl(x.k):'')+'</li>'}).join('')+'</ul>':(STALE0()?'<p class="hint" style="margin:6px 0 0">No picks yet for tonight. The card posts around 4 PM ET. You can add a custom pick now under All games.</p>':'<p class="hint" style="margin:6px 0 0">No picks yet tonight. Add any of the picks below, take any game under All games, or type your own custom pick.</p>'))
+ var lh=(n?'<ul>'+it.map(function(x){return '<li class="lsr"><div><b>'+pesc(x.t)+'</b>'+(x.px?'<span class="slp">'+pesc(x.px)+'</span>':'')+'</div><div class="slm">'+pesc(x.mt)+'</div>'+lvLine(x)+(x.lk?lkPill(x):'<button type="button" class="chip" data-lsr="'+pesc(x.s)+'" aria-label="Remove '+pesc(x.t)+'">Remove</button>')+(x.k&&x.lk?krCtl(x.k):'')+eshRow(x.s,x.lk,x.t)+'</li>'}).join('')+'</ul>':(STALE0()?'<p class="hint" style="margin:6px 0 0">No picks yet for tonight. The card posts around 4 PM ET. You can add a custom pick now under All games.</p>':'<p class="hint" style="margin:6px 0 0">No picks yet tonight. Add any of the picks below, take any game under All games, or type your own custom pick.</p>'))
   +(old.length?'<div class="kold"><b>Waiting on your result</b><p class="hint" style="margin:2px 0 0">Custom picks from earlier nights. Mark each one won, lost or a push so it counts.</p><ul>'+old.map(function(o){return '<li class="lsr"><div><b>'+pesc(o.c.x)+'</b><span class="slp">'+pesc(fo(o.c.o))+'</span></div><div class="slm">'+pesc(sd(o.d)+' · '+kmeta(o.d,o.c))+'</div>'+krCtl(o.c)+'</li>'}).join('')+'</ul></div>':'');
  if(LSH!==lh||!b.hasChildNodes()){b.innerHTML=lh;LSH=lh}
  var s=!(PE.nick&&PE.nick.length>=2)?'Choose a nickname so friends can see your picks.':lgIn()&&pcan()?'On the board. Friends see names when each game starts.':'Saved on this device. Join the league under Me to put these on the board.';
@@ -2631,16 +2682,16 @@ function msItems(){var d0=KD(),it=lsItems();
   x.o=o;x.u=u;x.r=r;var go=ou===null?o:ou;x.g=r&&isFinite(go)?gu({r:r,o:go,u:u}):0;x.w=!r&&isFinite(o)?u*(o>0?o/100:100/-o):0;x.ip=!r&&x.lk?lvIp(lvKey(d0,x.s)):null});
  return it}
 function msRow(x){var st=x.r?'<span class="mslbd '+(x.r==='W'?'pos':x.r==='L'?'neg':'')+'">'+KRN[x.r]+(x.r==='P'?'':' '+su2(x.g))+'</span>':x.lk?lkPill(x):'<button type="button" class="chip" data-lsr="'+pesc(x.s)+'" aria-label="Remove '+pesc(x.t)+'">Remove</button>';
- return '<li class="lsr"><div><b>'+pesc(x.t)+'</b>'+(x.px?'<span class="slp">'+pesc(x.px)+'</span>':'')+'</div><div class="slm">'+pesc(x.mt)+tlLab(x.s)+'</div>'+lvLine(x)+st+(x.k&&x.lk?krCtl(x.k):'')+skRow(x)+ntRow(x)+'</li>'}
+ return '<li class="lsr"><div><b>'+pesc(x.t)+'</b>'+(x.px?'<span class="slp">'+pesc(x.px)+'</span>':'')+'</div><div class="slm">'+pesc(x.mt)+tlLab(x.s)+'</div>'+lvLine(x)+st+(x.k&&x.lk?krCtl(x.k):'')+eshRow(x.s,x.lk,x.t)+skRow(x)+ntRow(x)+'</li>'}
 var FSH='';
 function fsRows(p,d0){var a=p.n[d0]||[],vis=[],hid=0;
  a.forEach(function(s){var c=cpk(s),k=c?null:kpk(s),o,e,ix=-1;
-  if(c){if(!clk(d0,c)&&!p.ev){hid++;return}e=cexp(d0,s);o={t:ctl(d0,c),px:fo(c.o),r:e?e.r:'',n:c.o,u:1,st:cst(d0,c)}}
-  else if(k){if(!klk(d0,k)&&!p.ev){hid++;return}e=kexp(d0,s,p.id);o={t:k.x,px:fo(k.o),r:e?e.r:'',n:k.o,u:1,st:kst(d0,k)}}
-  else{P.forEach(function(q,i){if(q.b===s)ix=i});if(ix<0||d0!==NIGHT||(!pelk(ix)&&!p.ev)){hid++;return}
+  if(c){if(!clk(d0,c)&&!eshOf(p,d0,s)){hid++;return}e=cexp(d0,s);o={t:ctl(d0,c),px:fo(c.o),r:e?e.r:'',n:c.o,u:1,st:cst(d0,c)}}
+  else if(k){if(!klk(d0,k)&&!eshOf(p,d0,s)){hid++;return}e=kexp(d0,s,p.id);o={t:k.x,px:fo(k.o),r:e?e.r:'',n:k.o,u:1,st:kst(d0,k)}}
+  else{P.forEach(function(q,i){if(q.b===s)ix=i});if(ix<0||d0!==NIGHT||(!pelk(ix)&&!eshOf(p,d0,s))){hid++;return}
    var rn=REC.filter(function(n){return n.d===d0})[0],hit=rn&&rn.p.filter(function(y){return y.b===s})[0];
    o={t:P[ix].b,px:P[ix].px,r:hit&&hit.r?hit.r:lvRes(d0,s),n:pxO(P[ix].px),u:P[ix].t==='Longshot'?.5:1,st:pst(ix)}}
-  o.g=o.r&&isFinite(o.n)?gu({r:o.r,o:o.n,u:o.u}):0;o.s=s;o.tl=!!p.ev&&!fsLk(s,d0);o.ip=!o.r&&!o.tl?lvIp(lvKey(d0,s)):null;vis.push(o)});
+  o.g=o.r&&isFinite(o.n)?gu({r:o.r,o:o.n,u:o.u}):0;o.s=s;o.tl=eshOf(p,d0,s)&&!fsLk(s,d0);o.ip=!o.r&&!o.tl?lvIp(lvKey(d0,s)):null;vis.push(o)});
  vis.sort(function(x,y){return x.st-y.st});return {vis:vis,hid:hid}}
 function fsCard(p,d0){var o=fsRows(p,d0),n=(p.n[d0]||[]).length,st=0,sn=0;
  o.vis.forEach(function(x){if(x.r){sn++;st+=x.g}});
@@ -2649,7 +2700,7 @@ function fsCard(p,d0){var o=fsRows(p,d0),n=(p.n[d0]||[]).length,st=0,sn=0;
   +(o.hid?'<p class="fsx">'+(o.vis.length?'Plus ':'')+o.hid+' hidden until '+(o.hid===1?'its game starts':'their games start')+'.</p>':'')+'</li>'}
 function fsRender(){var b=el('fslb');if(!b)return;RXI=rxIndex();
  var d0=KD(),L=lgOf(),h,fr=PLY.filter(function(p){return p.id!==UID}),has=[],none=[],by=function(x,y){var a=pdn(x).toLowerCase(),c=pdn(y).toLowerCase();return a<c?-1:a>c?1:0};
- el('fsls').textContent='Players in '+L.name+'. Each pick shows once its game starts, with the result when it’s graded.'+(fr.some(function(p){return p.ev})?' Friends who share early show picks you can tail before they start.':'');
+ el('fsls').textContent='Players in '+L.name+'. Each pick shows once its game starts, with the result when it’s graded.'+(fr.some(function(p){return fsRows(p,d0).vis.some(function(x){return x.tl})})?' Friends who share early show picks you can tail before they start.':'');
  if(PST==='wait'&&!PLY.length)h='<p class="fse">Loading friends’ slips…</p>';
  else if(PST==='off'||PST==='nolink')h='<p class="fse">Sign in to see your friends’ slips.</p>';
  else if(!PLY.length&&PST!=='ready')h='<p class="fse">The shared board is slow to respond. Friends’ slips show up when it loads.</p>';
@@ -2973,10 +3024,10 @@ function peRender(){lgApply();pest();try{midRender()}catch(e){}try{if(!el('viewH
  el('peadm').hidden=!(ADM&&DB0);el('hadd').hidden=!(ADM&&DB0);phost();
  el('lmeav').innerHTML=av(PE.nick||'?',UID||PE.nick,'lg');
  lgui();el('lboard').innerHTML=pboard(prows(RSB()));ANIM=false;
- pmy(ns);pmych();pjs();pnudge();pwel();pjoin();lslate();lsRender();try{msRender();msBadge()}catch(e){}lmRender();kbRender();kfRender();khRender();plb(rows);pch(rows,ns);pcrown(rows,ns);paward(rows);ph2h(rows,ns);hostui();
+ pmy(ns);pmych();pjs();pnudge();pwel();pjoin();lslate();lsRender();try{cmbRender()}catch(e){}try{msRender();msBadge()}catch(e){}lmRender();kbRender();kfRender();khRender();plb(rows);pch(rows,ns);pcrown(rows,ns);paward(rows);ph2h(rows,ns);hostui();
  el('tbn').textContent=PLY.length?String(PLY.length):'';lsecUpdate();lpkApply();try{if(LSEC==='season'&&!el('viewLeague').hidden)seRender()}catch(e){}try{if(LSEC==='feed'&&!el('viewLeague').hidden){cxRender();fdRender()}}catch(e){}try{socRender()}catch(e){}hlv()}
 function peSnap(s){
- ALLP=s.docs.filter(function(d){return d.exists}).map(function(d){var v=d.data()||{};return {id:d.id,nick:cnick(v.nick)||'Player',n:cn(v.n),m:!!v.m,t:ct(v.t),g:Array.isArray(v.g)?cg(v.g):['main'],mk:cmk(v.mk),kr:ckr(v.kr),ev:v.ev?1:0,rx:rxClean(v.rx),nt:ntClean(v.nt)}});
+ ALLP=s.docs.filter(function(d){return d.exists}).map(function(d){var v=d.data()||{};return {id:d.id,nick:cnick(v.nick)||'Player',n:cn(v.n),m:!!v.m,t:ct(v.t),g:Array.isArray(v.g)?cg(v.g):['main'],mk:cmk(v.mk),kr:ckr(v.kr),ev:v.ev?1:0,sh:eshClean(v.sh),rx:rxClean(v.rx),nt:ntClean(v.nt)}});
  lgApply();PST='ready';
  if(!ACD&&!s.metadata.fromCache){ACD=1;try{if(acLegacy()){acUi();lgApply()}}catch(e){}}
  var me=lgMe();
@@ -2985,7 +3036,7 @@ function peSnap(s){
   if(me){var ch=false,ch3=false,fr0=ADOPT;
    if(!ADOPT){ADOPT=true;var loc=PE.n,ds=[NIGHT];if(etToday()!==NIGHT)ds.push(etToday());PE.n=me.n;ds.forEach(function(d){var r2=(me.n[d]||[]).slice();(loc[d]||[]).forEach(function(b){if(r2.indexOf(b)<0&&r2.length<PCAP){r2.push(b);if(d===NIGHT)ch=true;else ch3=true}});if(r2.length)PE.n[d]=r2})}
    else PE.n=me.n;
-   PE.nick=me.nick;PE.ev=me.ev?1:0;if(RXD)rxSync();else{PE.rx=rxClean(me.rx);PE.nt=ntClean(me.nt)}
+   PE.nick=me.nick;PE.ev=me.ev?1:0;if(ESD)eshSync();else PE.sh=eshClean(me.sh);if(RXD)rxSync();else{PE.rx=rxClean(me.rx);PE.nt=ntClean(me.nt)}
    var kc2=false,kl=ckr(PE.kr),km=Object.assign({},me.kr);if(!fr0)Object.keys(kl).forEach(function(k){if(kl[k]&&km[k]!==kl[k]){km[k]=kl[k];kc2=true}});PE.kr=ckr(km);
    sv(PEK,PE);
    if(document.activeElement!==el('penick'))el('penick').value=PE.nick;
@@ -3338,7 +3389,7 @@ function peStart(){
  el('lsseasb').addEventListener('click',function(){if(!LSN){LSN=true;peRender();return}LSN=false;lgSeason(etToday())});
  el('lsseasc').addEventListener('click',function(){LSN=false;lgSeason('')});
  el('lsleave').addEventListener('click',lgLeave);
- pstale();pfin();peBtns();peRender();setInterval(function(){peBtns();phost();pstale();lvExp();lsRender();lmRender();kbRender();kfRender();khRender();if(HV)pjs();try{if(LSEC==='feed'&&!el('viewLeague').hidden){cxRender();fdRender()}}catch(e){}},30000);setInterval(ptick,1000);
+ pstale();pfin();peBtns();peRender();setInterval(function(){peBtns();phost();pstale();lvExp();lsRender();try{cmbRender()}catch(e){}lmRender();kbRender();kfRender();khRender();if(HV)pjs();try{if(LSEC==='feed'&&!el('viewLeague').hidden){cxRender();fdRender()}}catch(e){}},30000);setInterval(ptick,1000);
  if(typeof claude!=='undefined'&&claude&&typeof claude.use==='function'){
   setTimeout(function(){if(PST==='wait'){PST='slow';peRender()}},10000);
   peBoot().catch(function(){PST='err';peRender()})}
