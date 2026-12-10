@@ -546,6 +546,9 @@ nav.tabs .ts{display:none}
 .aps[open] summary{margin-bottom:6px}
 .aps .atg{margin:0 0 8px}
 .agno{margin:8px 0 0;color:var(--mute);font-size:.88rem}
+.agln{display:flex;flex-wrap:wrap;gap:2px 16px;margin:6px 0 0;font-size:.85rem;color:var(--ink)}
+.agln .agll{color:var(--mute);margin-right:5px}
+.gm .agln{margin-top:4px}
 .atgs{display:flex;flex-direction:column;gap:8px;margin:10px 0 0}
 .atg{border-left:4px solid var(--tc,var(--line));padding:2px 0 2px 10px}
 .atg.ps{--tc:var(--line)}
@@ -2162,6 +2165,75 @@ function seRender(){var wkb=el('sewk');if(!wkb)return;
  var bs=el('sebs');if(bs.dataset.h!==bh){bs.dataset.h=bh;bs.innerHTML=bh}
  el('sehint').textContent='Units are flat: one unit per pick at the listed price, half on Longshots. A sport counts once someone has '+MIN+' graded picks in it. Sports with no label saved show as “Not labeled”. Information only, not advice. 21+ · 1-800-GAMBLER.'}
 
+/* ===== Lines from ESPN (DraftKings) ===== */
+var LXV=0,LXC={},LXQ={},LXM={},
+LXMAP={NBA:[['basketball/nba','']],NHL:[['hockey/nhl','']],NFL:[['football/nfl','']],
+ CBB:[['basketball/mens-college-basketball','&groups=50&limit=400']],
+ CFB:[['football/college-football','&groups=80&limit=300'],['football/college-football','&groups=81&limit=300']],
+ WCB:[['basketball/womens-college-basketball','&groups=50&limit=400']]};
+function lxOn(){return typeof fetch==='function'&&!(window.BB_CONFIG&&BB_CONFIG.lines===false)}
+function lxP(x){var v=x==null?'':String(x).replace(/−/g,'-').replace(/\s+/g,'');if(/^(even|ev)$/i.test(v))return 100;if(!/^[+-]?\d{3,4}$/.test(v))return null;var n=parseInt(v,10);return Math.abs(n)>=100?n:null}
+function lxL(x){var v=x==null?'':String(x).replace(/−/g,'-').replace(/\s+/g,'').replace(/^[ou](?=[\d.])/i,'');if(/^(pk|pick|even|ev)$/i.test(v))return 0;if(!/^[+-]?\d{1,3}(\.\d+)?$/.test(v))return null;var n=parseFloat(v);return Math.abs(n*2-Math.round(n*2))<1e-9?n:null}
+function lxC(o){return o&&(o.close||o.current||o.open)||null}
+function lxS(o){var c=lxC(o);return c?{l:lxL(c.line),o:lxP(c.odds)}:{l:null,o:null}}
+function lxParse(j){var out=[];((j&&j.events)||[]).forEach(function(e){try{
+ var c=e&&e.competitions&&e.competitions[0],od=c&&c.odds&&c.odds[0];if(!c||!od)return;
+ var A=null,H=null;(c.competitors||[]).forEach(function(x){if(x.homeAway==='away')A=x;else if(x.homeAway==='home')H=x});
+ if(!A||!H||!A.team||!H.team)return;
+ var m=od.moneyline||{},ps=od.pointSpread||{},tt=od.total||{},ca=lxC(m.away),ch=lxC(m.home),
+ ml={a:ca?lxP(ca.odds):null,h:ch?lxP(ch.odds):null},sa=lxS(ps.away),sh=lxS(ps.home);
+ if(sa.l==null&&sh.l!=null)sa.l=-sh.l;if(sh.l==null&&sa.l!=null)sh.l=-sa.l;
+ if(sa.l==null){var dm=String(od.details||'').match(/^(\S+)\s+([+-]?\d+(?:\.\d+)?)$/),pk=/^(even|pk)$/i.test(String(od.details||'').trim());
+  if(pk){sa.l=0;sh.l=0}
+  else if(dm){var n=parseFloat(dm[2]),ab=dm[1].toUpperCase();
+   if(Math.abs(n)<100&&Math.abs(n*2-Math.round(n*2))<1e-9){var fa=ab===String(A.team.abbreviation||'').toUpperCase(),fh=ab===String(H.team.abbreviation||'').toUpperCase();
+    if(fa){sa.l=n;sh.l=-n}else if(fh){sh.l=n;sa.l=-n}}}}
+ if(sa.l!=null&&sh.l!=null&&sa.l!==-sh.l&&!(sa.l===0&&sh.l===0)){sa={l:null,o:null};sh={l:null,o:null}}
+ var to=lxS(tt.over),tu=lxS(tt.under),tl=to.l!=null?to.l:(tu.l!=null?tu.l:lxL(od.overUnder));
+ var nm=function(x){return agN(x.team.displayName||x.team.name||x.team.shortDisplayName||'')},ab2=function(x){return String(x.team.abbreviation||'').toUpperCase()};
+ out.push({an:nm(A),hn:nm(H),aa:ab2(A),ha:ab2(H),t:Date.parse(e.date||c.date),ml:ml,sp:{a:sa,h:sh},tt:{l:tl!=null&&tl>0?tl:null,o:to.o,u:tu.o}})}catch(x){}});
+ return out}
+function lxFlip(L){return {ml:{a:L.ml.h,h:L.ml.a},sp:{a:L.sp.h,h:L.sp.a},tt:L.tt}}
+function lxFor(g){if(!g||!g.l||!LXMAP[g.l])return null;
+ var mk=g.k+'|'+g.l,hit=LXM[mk];if(hit!==undefined)return hit;
+ var an=agN(g.an),hn=agN(g.hn),aa=String(g.a||'').toUpperCase(),ha=String(g.h||'').toUpperCase(),t=typeof g.t==='number'?g.t:Date.parse(g.t),best=null,bs=0,
+ has=function(x,y){return !!x&&!!y&&(x===y||(' '+x+' ').indexOf(' '+y+' ')>=0||(' '+y+' ').indexOf(' '+x+' ')>=0)};
+ Object.keys(LXC).forEach(function(k){if(k.indexOf(g.l+'|')!==0)return;var c=LXC[k];if(!c.ok)return;
+  c.ev.forEach(function(e){var kn=isFinite(t)&&isFinite(e.t),dt=kn?Math.abs(t-e.t):0;if(dt>432e5)return;
+   var sc=0,fl=false;
+   if(e.an===an&&e.hn===hn)sc=4;
+   else if(aa&&ha&&e.aa===aa&&e.ha===ha)sc=3;
+   else if(e.an===hn&&e.hn===an){sc=4;fl=true}
+   else if(aa&&ha&&e.aa===ha&&e.ha===aa){sc=3;fl=true}
+   else if(kn&&dt<=108e5){if(has(e.an,an)&&has(e.hn,hn))sc=2;else if(has(e.an,hn)&&has(e.hn,an)){sc=2;fl=true}}
+   if(sc>bs){bs=sc;best=fl?lxFlip(e):e}})});
+ var r=best?{ml:best.ml,sp:best.sp,tt:best.tt}:null;LXM[mk]=r;return r}
+function lxRow(g,open){if(!open)return '';var L=lxFor(g);if(!L)return '';
+ var A=g.a||g.an||'Away',Hm=g.h||g.hn||'Home',c=[],f=function(n){return (n>0?'+':'')+n},s=L.sp;
+ if(s.a.l!=null&&s.h.l!=null)c.push(['Spread',s.a.l===0?'PK':(s.a.l<0?A+' '+f(s.a.l):Hm+' '+f(s.h.l))]);
+ if(L.tt.l>0)c.push(['Total','O/U '+L.tt.l]);
+ if(L.ml.a!=null&&L.ml.h!=null)c.push(['Money',A+' '+fo(L.ml.a)+' · '+Hm+' '+fo(L.ml.h)]);
+ return c.length?'<div class="agln" role="group" aria-label="Lines from DraftKings via ESPN">'+c.map(function(x){return '<span><span class="agll">'+x[0]+'</span>'+pesc(x[1])+'</span>'}).join('')+'</div>':''}
+function lxAuto(g,b){var L=lxFor(g);if(!L)return false;if(!b||!b.sd)return true;
+ var aw=b.sd===g.a,hm=b.sd===g.h,f=null;
+ if(b.m==='M'){var p=aw?L.ml.a:(hm?L.ml.h:null);if(p!=null)f={o:p,mx:5000}}
+ else if(b.m==='S'){var q=aw?L.sp.a:(hm?L.sp.h:null);if(q&&q.l!=null&&Math.abs(q.l)<=99.5)f={l:q.l,o:q.o,mx:500}}
+ else if(b.m==='T'&&L.tt.l>0&&L.tt.l<=399.5)f={l:L.tt.l,o:b.sd==='O'?L.tt.o:L.tt.u,mx:500};
+ if(!f)return true;
+ if(f.l!=null&&!b.lt)b.ln=(f.l>0&&b.m==='S'?'+':'')+f.l;
+ if(f.o!=null&&!b.ot&&Math.abs(f.o)<=f.mx)b.o=fo(f.o);
+ return true}
+function lxRefresh(){try{agRender()}catch(e){}try{lmRender()}catch(e){}}
+function lxGo(key,l,d,q){LXQ[key]=1;
+ var u='https://site.api.espn.com/apis/site/v2/sports/'+q[0]+'/scoreboard?dates='+d.replace(/-/g,'')+q[1],
+ ac=typeof AbortController==='function'?new AbortController():null,tm=ac?setTimeout(function(){try{ac.abort()}catch(e){}},9000):0,
+ done=function(ok,ev){clearTimeout(tm);delete LXQ[key];var o=LXC[key];LXC[key]={at:Date.now(),ok:ok,ev:ev||[],n:ok?0:(o&&o.n||0)+1};if(ok){LXM={};LXV++;lxRefresh()}};
+ try{fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){done(true,lxParse(j))}).catch(function(){done(false)})}catch(e){done(false)}}
+function lxEnsure(d,box){if(!lxOn()||!d||d<etToday())return;if(box&&box.closest&&box.closest('[hidden]'))return;
+ var ls={};(GM[d]||[]).forEach(function(g){if(g&&LXMAP[g.l])ls[g.l]=1});
+ Object.keys(ls).forEach(function(l){LXMAP[l].forEach(function(q,i){var key=l+'|'+d+'|'+i,c=LXC[key];if(LXQ[key])return;
+  if(c&&Date.now()-c.at<(c.ok?3e5:Math.min(12e4*Math.pow(2,Math.max(c.n-1,0)),12e5)))return;
+  lxGo(key,l,d,q)})})}
 /* ===== All games tab ===== */
 var AGF={q:'',lg:'',st:'all'},AGD='',AGDY='',AGA=[],AGM={},AGOP={},AB=null,AGMSG='',AGO=['NBA','NHL','NFL','CFB','CBB','WCB','WNBA','MLB','EPL','LAL','ITA','BUN','FR1','MLS','UCL','WCUP','TEN','CRI','MMA','GLF','NAS'],
 AGX={WCUP:'World Cup',TEN:'Tennis',CRI:'Cricket',MMA:'MMA',GLF:'Golf',NAS:'NASCAR'},AGU={TEN:['match','matches'],CRI:['match','matches'],MMA:['fight','fights'],GLF:['event','events'],NAS:['race','races']},
@@ -2229,12 +2301,12 @@ function agNote(){return !(PE.nick&&PE.nick.length>=2)?'Choose a nickname so fri
 function agRow(g,now,stale,fin,d){var tm=isFinite(g.t)?ctm(g.t):(g.tx||''),nm=g.n?pesc(g.n):pesc(g.an)+(g.x?' vs ':' at ')+pesc(g.hn),
  mine=agMine(g,d),open=!stale&&!g.f&&!g.r&&isFinite(g.t)&&g.t>now&&!(fin&&fin[g.k]),can=d===KD()&&open&&agPkOk(g),on=!!(can&&AB&&AB.k===g.k),ttl=pesc(g.an+' at '+g.hn),
  btn=can?'<button type="button" class="chip agpb'+(on?' on':'')+'" data-ap="'+pesc(g.k)+'" aria-expanded="'+(on?'true':'false')+'" aria-label="'+(on?'Close pick builder for ':'Make a pick on ')+ttl+'">'+(on?'Close':'Pick')+'</button>':'';
- return '<li class="agr"><div class="agh"><div class="agt"><b class="agnm">'+nm+'</b> <span class="ags">'+(tm?'<span>'+pesc(tm)+'</span> ':'')+'<span data-sk="'+pesc(g.k)+'">'+pesc(agSt(g,now,stale,fin))+'</span></span></div>'+btn+'</div>'+(g.ev?'<div class="agev">'+pesc(g.ev)+'</div>':'')
+ return '<li class="agr"><div class="agh"><div class="agt"><b class="agnm">'+nm+'</b> <span class="ags">'+(tm?'<span>'+pesc(tm)+'</span> ':'')+'<span data-sk="'+pesc(g.k)+'">'+pesc(agSt(g,now,stale,fin))+'</span></span></div>'+btn+'</div>'+(g.ev?'<div class="agev">'+pesc(g.ev)+'</div>':'')+lxRow(g,open)
  +(mine.length?'<div class="agpk" role="group" aria-label="Your picks on this game">'+mine.map(function(c){return '<span class="gpl">'+pesc(ctl(d,c)+' '+fo(c.o))+(open?'<button type="button" data-lsr="'+pesc(c.s)+'" aria-label="Remove '+pesc(ctl(d,c))+'">×</button>':'<span class="agsp"></span>')+'</span>'}).join('')+'</div>':'')
  +(on?lmBuilder(g,AB):'')+agWin(g)+agTags(g)+'</li>'}
 function agTick(now,stale,fin){var box=el('agb');if(!box)return;[].forEach.call(box.querySelectorAll('[data-sk]'),function(n){var g=AGM[n.dataset.sk];if(!g)return;var t=agSt(g,now,stale,fin);if(n.textContent!==t)n.textContent=t})}
 function agRender(force,fk,fv){var box=el('agb');if(!box)return;
- var d=agDay(),pd=AGDY,tdy=etToday(),ds=agDays(),all=agGames(d),now=Date.now(),stale=d<tdy,fin=(FIN&&FIN[d])||null,q=AGF.q.trim().toLowerCase();AGDY=d;
+ var d=agDay(),pd=AGDY,tdy=etToday(),ds=agDays(),all=agGames(d),now=Date.now(),stale=d<tdy,fin=(FIN&&FIN[d])||null,q=AGF.q.trim().toLowerCase();AGDY=d;lxEnsure(d,box);
  AGA=all;AGM={};all.forEach(function(g){AGM[g.k]=g});
  var up=function(g){if(stale||g.r||g.f)return false;if(isFinite(g.t))return g.t>now;if(g.n)return d>tdy;return true};
  var nU=0,hasX=false;all.forEach(function(g){if(up(g))nU++;if(g.x)hasX=true});
@@ -2246,7 +2318,7 @@ function agRender(force,fk,fv){var box=el('agb');if(!box)return;
  lgs=[];all.forEach(function(g){if(lgs.indexOf(g.l)<0)lgs.push(g.l)});
  lgs.sort(function(x,y){var i=AGO.indexOf(x),j=AGO.indexOf(y);if(i<0)i=99;if(j<0)j=99;return i-j||(x<y?-1:1)});
  var kd=KD(),ab=AB&&AB.d===d&&d===kd&&vis.some(function(g){return g.k===AB.k&&up(g)&&agPkOk(g)})?AB:null;
- var sig=JSON.stringify([AGF,d,stale,tdy,kd,AGMSG,ab&&[ab.k,ab.m,ab.sd,ab.er,ab.ef],d===kd?(PE.n[d]||[]):0,ds,all.map(function(g){return [g.k,g.p,g.tp,g.ps,!!g.md,g.t,up(g),g.r||'',g.f]}),fin&&Object.keys(fin).length,nrec()&&nrec().p.map(function(y){return y.r||''}),MID[d]&&MID[d].x||'']);
+ var sig=JSON.stringify([LXV,AGF,d,stale,tdy,kd,AGMSG,ab&&[ab.k,ab.m,ab.sd,ab.er,ab.ef],d===kd?(PE.n[d]||[]):0,ds,all.map(function(g){return [g.k,g.p,g.tp,g.ps,!!g.md,g.t,up(g),g.r||'',g.f]}),fin&&Object.keys(fin).length,nrec()&&nrec().p.map(function(y){return y.r||''}),MID[d]&&MID[d].x||'']);
  var ae=document.activeElement;if(!force&&box.dataset.sig===sig){agTick(now,stale,fin);return}
  if(!force&&(!pd||pd===d)&&ae&&(box.contains(ae)||el('agc').contains(ae)||el('agd').contains(ae))){agTick(now,stale,fin);return}
  box.dataset.sig=sig;if(AB&&!ab)AB=null;
@@ -2302,11 +2374,11 @@ function agInit(){
   if(ds.ap){abOpen(ds.ap);return}
   if(ds.lsr){abRem(ds.lsr);return}
   if(!AB)return;
-  if(ds.gm){AB.m=ds.gm;AB.sd='';AB.ln='';AB.er='';AB.ef='';if(AB.m==='M'&&!AB.ot)AB.o='';agRender(true,'gm',AB.m)}
+  if(ds.gm){AB.m=ds.gm;AB.sd='';AB.ln='';AB.lt=false;AB.er='';AB.ef='';if(!AB.ot)AB.o='';agRender(true,'gm',AB.m)}
   else if(ds.gs){AB.sd=ds.gs;AB.er='';agRender(true,'gs',AB.sd)}
   else if(ds.gadd)abAdd();
   else if(ds.gcx){var k=AB.k;AB=null;agRender(true,'ap',k)}});
- el('agb').addEventListener('input',function(e){var t=e.target;if(!AB||!t.classList)return;if(t.classList.contains('gln'))AB.ln=t.value;else if(t.classList.contains('gpr')){AB.o=t.value;AB.ot=true}else return;gbPrev(el('agb'),AB)});
+ el('agb').addEventListener('input',function(e){var t=e.target;if(!AB||!t.classList)return;if(t.classList.contains('gln')){AB.ln=t.value;AB.lt=true}else if(t.classList.contains('gpr')){AB.o=t.value;AB.ot=true}else return;gbPrev(el('agb'),AB)});
  el('agb').addEventListener('keydown',function(e){if(e.key==='Enter'&&AB&&e.target.tagName==='INPUT'&&e.target.closest&&e.target.closest('.gbd')){e.preventDefault();abAdd()}});
  el('agml').addEventListener('click',function(){var nn=!(PE.nick&&PE.nick.length>=2);view('league');lsec('play');if(nn){var w=el('wnick');if(w)w.focus()}});
  var go=document.querySelector('[data-agogo]');if(go)go.addEventListener('click',function(){view('games')});
@@ -2838,13 +2910,14 @@ function gbAdd(){if(!GB)return;var r=gbBuild();
 function lmRow(g,fr,mineA,now){var open=Date.parse(g.t)>now,fl=CSOC[g.l],h2='';
  var mp=mineA.map(cpk).filter(function(c){return c&&c.g===g.k});
  h2+='<div class="gm" data-k="'+pesc(g.k)+'"><div class="gmh"><div class="gmt"><b>'+pesc(g.an)+' at '+pesc(g.hn)+'</b><span class="gms">'+pesc(ctm(Date.parse(g.t)))+' · '+pesc(CLN[g.l]||g.l)+'</span></div>'+(open?'<button type="button" class="chip'+(GB&&GB.k===g.k?' on':'')+'" data-gp="'+pesc(g.k)+'" aria-expanded="'+(GB&&GB.k===g.k?'true':'false')+'" aria-label="'+(GB&&GB.k===g.k?'Close pick builder for ':'Make a pick on ')+pesc(g.an+' at '+g.hn)+'">'+(GB&&GB.k===g.k?'Close':'Pick')+'</button>':'<span class="lkt">Started</span>')+'</div>';
+ h2+=lxRow(g,open);
  if(mp.length)h2+='<div>'+mp.map(function(c){var lk=!open;return '<span class="gpl">'+pesc(ctl(NIGHT,c)+' '+fo(c.o))+(lk?'<span style="width:10px"></span>':'<button type="button" data-lsr="'+pesc(c.s)+'" aria-label="Remove '+pesc(ctl(NIGHT,c))+'">×</button>')+'</span>'}).join('')+'</div>';
  if(open&&GB&&GB.k===g.k)h2+=lmBuilder(g);
  var f=fr[g.k]||[];
  if(f.length){if(open)h2+='<div class="gmf">'+f.length+(f.length===1?' friend has':' friends have')+' a pick here. Names show when it starts.</div>';
   else h2+='<div class="gmf">'+f.map(function(o){return '<span>'+av(o.p.nick,o.p.id,'sm')+pesc(pdn(o.p)+': '+ctl(NIGHT,o.c)+' '+fo(o.c.o))+'</span>'}).join('')+'</div>'}
  return h2+'</div>'}
-function lmBuilder(g,b0){var b=b0||GB,d0=b.d||NIGHT,soc=!!CSOC[g.l],M=[['M',soc?'Match result':'Moneyline'],['S',soc?'Handicap':'Spread'],['T','Total']],sides;
+function lmBuilder(g,b0){var b=b0||GB,au=lxAuto(g,b),d0=b.d||NIGHT,soc=!!CSOC[g.l],M=[['M',soc?'Match result':'Moneyline'],['S',soc?'Handicap':'Spread'],['T','Total']],sides;
  if(b.m==='T')sides=[['O','Over'],['U','Under']];
  else{sides=[[g.a,g.an],[g.h,g.hn]];if(b.m==='M'&&soc)sides.splice(1,0,['D','Draw'])}
  var lab=b.m==='M'?'':(b.m==='T'?'Total':(soc?'Handicap':'Spread')+(b.sd&&b.sd!=='O'&&b.sd!=='U'?' for '+(b.sd===g.a?g.an:g.hn):''));
@@ -2853,8 +2926,8 @@ function lmBuilder(g,b0){var b=b0||GB,d0=b.d||NIGHT,soc=!!CSOC[g.l],M=[['M',soc?
  +'<div class="gbs" role="group" aria-label="'+(b.m==='T'?'Over or under':'Side')+'">'+sides.map(function(x){return '<button type="button" class="chip'+(b.sd===x[0]?' on':'')+'" data-gs="'+pesc(x[0])+'" aria-pressed="'+(b.sd===x[0])+'">'+pesc(x[1])+'</button>'}).join('')+'</div>'
  +'<div class="bl">'+(b.m==='M'?'':'<label>'+pesc(lab)+'<input class="gln" inputmode="decimal" autocomplete="off" placeholder="'+(b.m==='T'?'224.5':'-3.5')+'" value="'+pesc(b.ln)+'"></label>')+'<label>Price<input class="gpr" inputmode="numeric" autocomplete="off" placeholder="-110" value="'+pesc(b.o)+'"></label></div>'
  +'<p class="gbp" role="status"></p>'+(b.er?'<p class="msg" role="alert">'+pesc(b.er)+'</p>':'')+(ex?'<p class="hint" style="margin:4px 0 0">You already have '+pesc(ctl(d0,ex)+' '+fo(ex.o))+' on this. Adding replaces it.</p>':'')
- +'<div class="tools"><button type="button" class="chip on" data-gadd="1">Add to my slip</button><button type="button" class="chip" data-gcx="1">Cancel</button></div><p class="hint">Use the line and price from your sportsbook. It’s the honor system, and picks lock when the game starts.</p></div>'}
-function lmRender(force){var box=el('lmgl');if(!box)return;
+ +'<div class="tools"><button type="button" class="chip on" data-gadd="1">Add to my slip</button><button type="button" class="chip" data-gcx="1">Cancel</button></div><p class="hint">'+(au?'Line and price filled from DraftKings via ESPN. Change them to match your sportsbook. Picks lock when the game starts.':'Use the line and price from your sportsbook. It’s the honor system, and picks lock when the game starts.')+'</p></div>'}
+function lmRender(force){var box=el('lmgl');if(!box)return;lxEnsure(NIGHT,box);
  var all=(GM[NIGHT]||[]).slice().sort(function(a,b){return Date.parse(a.t)-Date.parse(b.t)||(a.l<b.l?-1:a.l>b.l?1:0)||(a.k<b.k?-1:1)}),now=Date.now(),mineA=PE.n[NIGHT]||[];
  var nO=0,nL=0;all.forEach(function(g){if(Date.parse(g.t)>now)nO++;else nL++});
  var pn=el('lpkn');pn.textContent=nO?' ('+nO+')':'';
@@ -2865,7 +2938,7 @@ function lmRender(force){var box=el('lmgl');if(!box)return;
  var vis=base.filter(function(g){return !GL.lg||g.l===GL.lg}),
  fr={};PLY.forEach(function(p){if(p.id===UID)return;(p.n[NIGHT]||[]).forEach(function(s){var c=cpk(s);if(c)(fr[c.g]=fr[c.g]||[]).push({p:p,c:c})})});
  var lgs=Object.keys(CLN).filter(function(k){return all.some(function(g){return g.l===k})});
- var sig=JSON.stringify([GL,GB&&[GB.k,GB.m,GB.sd,GB.er,GB.ef],mineA,vis.map(function(g){return g.k}),nO,nL,lgs.map(function(k){return cnt[k]||0}),Object.keys(fr).map(function(k){return [k,fr[k].map(function(o){return o.p.id+o.c.s})]}),GMSG,STALE0()]);
+ var sig=JSON.stringify([LXV,GL,GB&&[GB.k,GB.m,GB.sd,GB.er,GB.ef],mineA,vis.map(function(g){return g.k}),nO,nL,lgs.map(function(k){return cnt[k]||0}),Object.keys(fr).map(function(k){return [k,fr[k].map(function(o){return o.p.id+o.c.s})]}),GMSG,STALE0()]);
  var ae=document.activeElement;if(!force&&ae&&box.contains(ae)&&/^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
  if(!force&&box.dataset.sig===sig)return;box.dataset.sig=sig;
  el('lmsg2').textContent=GMSG;
@@ -3286,11 +3359,11 @@ function peStart(){
   if(t.dataset.gp)gbOpen(t.dataset.gp);
   else if(t.dataset.lsr)crem(t.dataset.lsr);
   else if(!GB)return;
-  else if(t.dataset.gm){GB.m=t.dataset.gm;GB.sd='';GB.ln='';GB.er='';GB.ef='';if(GB.m==='M'&&!GB.ot)GB.o='';lmRender(true)}
+  else if(t.dataset.gm){GB.m=t.dataset.gm;GB.sd='';GB.ln='';GB.lt=false;GB.er='';GB.ef='';if(!GB.ot)GB.o='';lmRender(true)}
   else if(t.dataset.gs){GB.sd=t.dataset.gs;GB.er='';lmRender(true)}
   else if(t.dataset.gadd)gbAdd();
   else if(t.dataset.gcx){GB=null;lmRender(true)}});
- el('lmgl').addEventListener('input',function(e){var t=e.target;if(!GB||!t.classList)return;if(t.classList.contains('gln'))GB.ln=t.value;else if(t.classList.contains('gpr')){GB.o=t.value;GB.ot=true}else return;gbPrev(el('lmgl'))});
+ el('lmgl').addEventListener('input',function(e){var t=e.target;if(!GB||!t.classList)return;if(t.classList.contains('gln')){GB.ln=t.value;GB.lt=true}else if(t.classList.contains('gpr')){GB.o=t.value;GB.ot=true}else return;gbPrev(el('lmgl'))});
  el('lslb').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-kr]'):null;if(!b)return;var k0=b.dataset.kr,v0=b.dataset.kv;kset(k0,v0);var nb=document.querySelector('#lslb [data-kr="'+k0+'"][data-kv="'+v0+'"]')||document.querySelector('#lslb [data-kr="'+k0+'"]');if(nb)nb.focus()});
  el('lcb').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-kb]'):null;if(!b)return;var a=b.dataset.kb;
   if(a==='open'){CB.on=true;kbRender(true);var f=document.querySelector('#lcb .kx');if(f)f.focus()}

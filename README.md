@@ -8,3 +8,5 @@ Information only, not advice. 21+. Problem gambling help: 1-800-GAMBLER.
 - `firestore.rules` are the database security rules, pasted into the Firebase console.
 - `build/` rebuilds `docs/bb-firebase.js` (`npm install`, then `./build.sh`).
 - `SETUP.md` is the one-time setup guide.
+- `tools/` rebuilds `docs/index.html` from the artifact page (`tools/build_page.sh <artifact.html>`). Change the site by editing the patch scripts there, not `docs/index.html`.
+- Betting lines come live from ESPN (DraftKings) in each visitor's browser. To turn them off, add `lines:false` to `docs/bb-config.js`.
