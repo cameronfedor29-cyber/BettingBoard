@@ -13,6 +13,7 @@ s=s[i:]                                   # drop Claude's wrapper in front
 assert s.rstrip().endswith('</html>')
 j=s.index('</html>')+len('</html>')
 s=s[:j]+'\n'                              # drop the stray second </body></html>
+s=re.sub(r'<!--bbmoved-->.*?<!--/bbmoved-->\n?','',s,flags=re.S)   # the old artifact page carries a "we moved" note; the site must not
 m=re.search(r'<meta name="claude:search" content="([^"]*)">',s)
 assert m
 s=s.replace(m.group(0),'<meta name="description" content="'+m.group(1)+'">')
