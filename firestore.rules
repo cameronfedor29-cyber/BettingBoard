@@ -1,0 +1,40 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The host: a verified email listed here. Change the address, and keep it in sync with
+    // `admins` in bb-config.js. Sign in with Google as the host so the email counts as verified.
+    function isHost() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['HOST_EMAIL_HERE'];
+    }
+
+    // What a player may save into their own entry. No `m` field: only the host can mark
+    // an entry as added by hand, which skips approval.
+    function okPlayer() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['v', 'nick', 'n', 't', 'g', 'mk', 'ev', 'rx', 'nt', 'kr'])
+        && d.nick is string && d.nick.size() >= 2 && d.nick.size() <= 16
+        && d.n is map
+        && d.g is list && d.g.size() <= 8;
+    }
+
+    // Everyone's picks and nicknames: only people signed in can read them.
+    match /players/{pid} {
+      allow read: if signedIn();
+      allow create, update: if isHost() || (signedIn() && request.auth.uid == pid && okPlayer());
+      allow delete: if isHost() || (signedIn() && request.auth.uid == pid);
+    }
+
+    // League name, season, who is approved, and the host's result marks.
+    match /league/{doc} {
+      allow read: if signedIn();
+      allow write: if isHost();
+    }
+  }
+}
