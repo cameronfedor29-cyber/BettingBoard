@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#eceff3" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a111c" media="(prefers-color-scheme: dark)">
-<title>BettingBoard · Tonight’s 1 bet · Dec 29, 2026</title>
+<title>BettingBoard · Tonight’s 1 bet · Dec 30, 2026</title>
 <meta name="description" content="BettingBoard: a nightly betting card of sourced plays, each backed by a betting model and several independent sources; tonight no play cleared the full bar, so one Lean is listed and the rest of the slate is under bets passed on. Each card shows the line, a price to stop at, break-even odds, the reasoning, the main risk and sources, plus a line checker and pre-bet checklist. Also has a lock of the day, confidence ranking, bets passed on, an exposure view, a bankroll and stake panel with a stop-loss, a parlay builder, graded results with a source scorecard, share-as-image buttons, a personal slip with real-dollar profit tracking on a Your stats tab, and a Friends league tab with pick-em, a leaderboard, streaks, awards and an earnings chart.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -920,7 +920,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <body>
 <main class="wrap">
 <header class="mast"><h1><span class="bbw">Betting</span><span class="bbb">Board</span></h1>
-<p class="sub">Tonight’s 1 bet · Tuesday, December 29, 2026 · nine NBA games, eleven NHL games and three bowl games; nothing cleared the full bar, so one Lean is listed and the rest are under Passed on tonight</p></header>
+<p class="sub">Tonight’s 1 bet · Wednesday, December 30, 2026 · six NBA games, five NHL games and three bowl games; nothing cleared the full bar, so one Lean is listed and the rest are under Passed on tonight</p></header>
 <nav class="tabs" role="tablist" aria-label="Page sections"><button role="tab" id="tabC" aria-selected="true" aria-controls="viewCard"><span class="tf">Tonight’s card</span><span class="ts">Tonight</span></button><button role="tab" id="tabG" aria-selected="false" aria-controls="viewGames"><span class="tf">All games</span><span class="ts">Games</span></button><button role="tab" id="tabPP" aria-selected="false" aria-controls="viewPP"><span class="tf">Player props</span><span class="ts">Props</span></button><button role="tab" id="tabS" aria-selected="false" aria-controls="viewSlip"><span class="tf">My slip</span><span class="ts">Slip</span><span class="tbn" id="tsn"></span></button><button role="tab" id="tabL" aria-selected="false" aria-controls="viewLeague"><span class="tf">Friends league</span><span class="ts">League</span><span class="tbn" id="tbn"></span><span class="tbn nw" id="tbnw" hidden></span><span class="tbap" id="tbap" hidden></span></button><button role="tab" id="tabH" aria-selected="false" aria-controls="viewHist"><span class="tf">Your stats</span><span class="ts">Stats</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="viewRec">Record</button></nav>
 <div class="brkb" id="brkb" role="status" hidden></div>
 <div class="penudge st0" id="pewel" role="status" hidden></div>
@@ -932,7 +932,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <section class="mdl pbx gpx" id="gpbox" aria-label="Parlay of the day" hidden><div id="gpbody"></div><p class="mdr" id="gpmsg" role="status"></p></section>
 <div class="pestale" id="pestale" role="status" hidden></div>
 <div class="strip" id="strip"></div>
-<div class="note"><b>Snapshot, not a live feed.</b> Prices were gathered earlier on Dec 29 (roughly 11:30 AM to 12:00 PM ET, from pages updated between 3:30 AM and 11:05 AM ET) and move constantly, so check the line before you bet. <details class="nts"><summary>What “play to” means</summary><p>Each card shows a “play to” price: if the line has moved past it, the edge is gone, so skip the bet. Cards marked “price unverified” had no confirmed number in my sources, so only the model-based cutoff is given.</p></details></div>
+<div class="note"><b>Snapshot, not a live feed.</b> Prices were gathered earlier on Dec 30 (roughly 10:30 to 11:30 AM ET, from pages updated between 11:25 PM ET on Dec 29 and 10:40 AM ET) and move constantly, so check the line before you bet. <details class="nts"><summary>What “play to” means</summary><p>Each card shows a “play to” price: if the line has moved past it, the edge is gone, so skip the bet. Cards marked “price unverified” had no confirmed number in my sources, so only the model-based cutoff is given.</p></details></div>
 <section class="lock" id="lockbox"></section>
 <div class="tbar" id="tbar"><div class="tools"><span id="filters"><button class="chip on" data-f="All">All</button><button class="chip" data-f="Solid">Solid</button><button class="chip" data-f="Lean">Lean</button><button class="chip" data-f="Longshot">Longshot</button></span><span id="sfilters" class="sf"></span><span id="sorts"><button class="chip on" data-s="conf">By confidence</button><button class="chip" data-s="time">By start time</button></span><span id="ofm" style="display:flex;gap:6px;flex-wrap:wrap"><button class="chip on" data-o="am">American</button><button class="chip" data-o="dec">Decimal</button><button class="chip" data-o="imp">Implied %</button></span><button type="button" class="chip" id="whall">Open all explanations</button><button class="chip f" id="reset">Reset tonight’s results</button></div></div>
 <p class="hint" style="margin:0 0 12px">Looking for a specific game? <button type="button" class="alnk" data-agogo="1">Browse every game by day</button> on the All games tab.</p>
@@ -1186,7 +1186,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 </div>
 
 <footer>
-<p>Sources: Dimers, FanDuel Research (numberFire), Predictem, Pick Dawgz, TheSpread and Bleacher Nation, plus win probabilities from a sports scores feed. Odds quoted are from the books those sites report.</p>
+<p>Sources: Dimers, FanDuel Research (numberFire), SI, Pick Dawgz, Statz, TheSpread, Covers, CBS Sports and Bleacher Nation, plus win probabilities from a sports scores feed. Odds quoted are from the books those sites report.</p>
 <p><b>For information only.</b> This is not financial advice and no outcome is guaranteed; even well-priced bets lose often, and most bettors lose money over time. Never stake more than you can afford to lose, and confirm that sports betting is legal where you live. Must be 21+. Help: 1-800-GAMBLER.</p>
 </footer>
 </main>
@@ -1195,11 +1195,11 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-si
 <script src="bb-shim.js"></script>
 <script>
 var P=[
-{t:'Lean',sp:'NBA',tm:'8:00 PM ET',g:'Bucks at Thunder',b:'Bucks +12.5',px:'≈ -112',pl:'+11.5 or better',be:'52.8%',ck:'Dimers: 55.8%',
-w:'Dimers gives Bucks +12.5 a 55.8% chance to cover, against the 52.8% that -112 needs, and 57.3% at +11.5. Dimers projects Thunder 118, Bucks 107. The line opened near 11.5 and has moved to 12.5, toward this bet. Milwaukee is missing Myles Turner, Kyle Kuzma and Jaime Jaquez Jr., but Oklahoma City is missing Chet Holmgren and Jalen Williams.',
-r:'This did not clear the full bar: only one model backs it, and the two handicapper pages I read (Predictem and Pick Dawgz) both pick Oklahoma City -12.5. numberFire has the Thunder winning 88.8%, I found no money split or line-movement source updated today, and Shai Gilgeous-Alexander is back from an ankle sprain. A Thunder win by 13 or more loses the bet.',
+{t:'Lean',sp:'NBA',tm:'8:00 PM ET',g:'Celtics at Bulls',b:'Bulls +11.5',px:'-110',pl:'+11.5 or better',be:'52.4%',ck:'Dimers: 55.8%',
+w:'Dimers gives Bulls +11.5 a 55.8% chance to cover, against the 52.4% that -110 needs, and projects Celtics 118, Bulls 107. Better prices exist: Dimers lists -104 and Pick Dawgz lists -106. Chicago is missing Jalen Smith, and the only Celtics name on a report is Devin Carter, questionable.',
+r:'This did not clear the full bar: only one model backs the Bulls, and its own page shows 55.8% in one place and 57.7% in another. SI and Pick Dawgz both pick Boston -11.5, numberFire has Boston 78.4% to win, and Statz projects a Boston margin of 10.3 to 11.0, only 0.5 to 1.2 points inside the number. I found no line-movement or money-split source for this game.',
 s:['Dimers'],
-dv:{at:'11:40 AM ET',mv:'Opened near +11.5 (-106 to -102, Dimers 12:01 AM ET); now +12.5 at -115 (Pick Dawgz, 3:32 AM ET) and -112 at bet365 (Dimers, 11:03 AM ET). No money split found.',ed:'Dimers 55.8% against 52.8% break-even at -112, 3.0 points at +12.5; 57.3% at +11.5. One model only, short of the bar.',sk:'Skip if the line is below +11.5, if the price is worse than -120, or if Shai Gilgeous-Alexander is ruled out.',fx:['Dimers has Bucks +12.5 at 55.8% and Thunder 82.2% to win, with a projected score of Thunder 118, Bucks 107 (Dimers).','Pick Dawgz lists Bucks +12.5 at -115 and Thunder -12.5 at -105, and picks the Thunder (Pick Dawgz).','Predictem picks Thunder -12.5 and says Shai Gilgeous-Alexander is off the injury report for Tuesday (Predictem).','Milwaukee lists Myles Turner, Jaime Jaquez Jr. and Kyle Kuzma out, and Oklahoma City lists Chet Holmgren and Jalen Williams out (Pick Dawgz).','numberFire gives the Thunder an 88.8% win probability with Thunder -12.5 and a 224.5 total (FanDuel Research).'],ch:['Sources 1','Prices 2 pages','Line movement','Injuries','Model edge'],lr:'part'}}
+dv:{at:'11:25 AM ET',mv:'Bulls +11.5 at -110 (DraftKings via SI), -106 (Pick Dawgz) and -104 (Dimers list). No opening line, line movement or money split found for this game.',ed:'Dimers 55.8% against 52.4% break-even at -110, 3.4 points; 4.7 points against the -104 Dimers lists. One model only, short of the bar.',sk:'Skip if the number drops below +11.5, if the price is worse than -115, or if Chicago adds a key player to the injury report.',fx:['Dimers has Bulls +11.5 at 55.8% and a projected score of Celtics 118, Bulls 107 (Dimers).','SI lists Celtics -11.5 and Bulls +11.5 both at -110 at DraftKings, picks Boston, and lists Devin Carter as questionable (SI).','Pick Dawgz lists Bulls +11.5 at -106 and picks Boston; it lists Jalen Smith out for Chicago (Pick Dawgz).','Statz has Boston 78% to win with a model line of Boston -10.3 to -11.0 and lists Jalen Smith out for Chicago (Statz).','numberFire gives the Celtics a 78.4% win probability with Celtics -11.5 and a 226.5 total (FanDuel Research).'],ch:['Sources 1','Prices 3 pages','Injuries','Model edge'],lr:'part'}}
 ];
 var c={Solid:0,Lean:0,Longshot:0};
 P.forEach(function(p){c[p.t]++});
@@ -1213,7 +1213,7 @@ return '<article class="card '+p.t+'"><div class="top"><span class="n">'+(i+1)+'
 '<div class="bk"><label class="tk"><input type="checkbox" data-k="take" data-i="'+i+'" checked> Taking it</label><span class="st" id="st'+i+'"></span><span class="seg" data-i="'+i+'"><button data-r="W">Won</button><button data-r="L">Lost</button><button data-r="P">Push</button></span></div>'+
 '</article>';
 }).join('');
-var NIGHT='2026-12-29',KS='tb-settings',KN='tb-'+NIGHT,KH='tb-history',SP={0:55.8},note='',CF=[28],RK=[],LK=0,SM='conf',PL={};
+var NIGHT='2026-12-30',KS='tb-settings',KN='tb-'+NIGHT,KH='tb-history',SP={0:55.8},note='',CF=[26],RK=[],LK=0,SM='conf',PL={};
 function el(i){return document.getElementById(i)}
 function ld(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -1333,14 +1333,14 @@ el('cp').addEventListener('click',function(){var t=ptxt(),a=el('cpt'),mg=el('cpm
  function fb(){a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}mg.textContent=ok?'Copied. Paste it into your chat.':'Select the text below and copy it.'}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){mg.textContent='Copied. Paste it into your chat.'},fb);else fb()});
 var PASS=[
-{b:'Spurs moneyline',px:'-168 to -193',g:'Spurs at Grizzlies',why:'Dimers has 66.6% against 65.9% at -193 (0.7 points; 3.9 at FanDuel -168), but numberFire has Spurs 64.1% against 66.0% needed at -194, below break-even, and Predictem lists Victor Wembanyama as questionable with an ankle sprain and De’Aaron Fox out.'},
-{b:'Hornets moneyline',px:'-113',g:'Magic at Hornets',why:'Dimers has 57.4% against 53.1%, 4.3 points, but the scores feed has Charlotte at 51.5%, below the break-even for -115, TheSpread picks Over 205 and leans Magic +1, and Coby White is out for Charlotte.'},
-{b:'Heat moneyline',px:'53¢',g:'Heat at Mavericks',why:'Dimers has 58.4% against a 53¢ Polymarket price, 5.4 points, but that is the only price found (no sportsbook), the scores feed has Miami at 53.4%, and I found no second model or injury report.'},
-{b:'Kings +9.5',px:'50¢',g:'76ers at Kings',why:'Dimers has Kings +9.5 at 54.2% against 50¢, but the list bet was +8 at -105 and +8 is not on the game page, only one model, no handicapper support found, and no injury report.'},
-{b:'Thunder -12.5',px:'-105',g:'Bucks at Thunder',why:'Predictem and Pick Dawgz pick it, but Dimers has the Thunder covering only 44.2% against 51.2% needed at -105, and the line was 11.5 earlier, so there is no model edge on the favourite.'},
-{b:'Under 217.5',px:'-110',g:'Spurs at Grizzlies',why:'Predictem picks it (projects Spurs 108, Grizzlies 102), but Dimers has the Under at only 49.1%, below break-even, and Wembanyama’s status is unresolved.'},
-{b:'Over 205',px:'-110',g:'Magic at Hornets',why:'TheSpread grades it Strong, but Dimers has Over 205.5 at 51.3%, under the 52.4% that -110 needs, and Franz Wagner, Paolo Banchero and Coby White are all out, with no second source for the Over.'},
-{b:'Under 6.5',px:'not found',g:'Hurricanes at Penguins',why:'Bleacher Nation picks it with a computer total of 6.4 goals, a gap of only 0.1 goals against the 0.5 needed, no win probability is given, no price or goalie news was found, and only one source backs it.'}
+{b:'Celtics -11.5',px:'-110',g:'Celtics at Bulls',why:'SI and Pick Dawgz pick it, but Dimers has the Celtics covering only 42.3% (its spread table) against 52.4% needed at -110, and Statz projects a Boston margin of 10.3 to 11.0, inside the number.'},
+{b:'Knicks -5.5',px:'+104',g:'Jazz at Knicks',why:'Dimers listed it at 52.7%, but its game page now shows Knicks -4.5 at only 51.0%, Bleacher Nation picks Jazz +5.5, and the number differs by book (-4.5 at DraftKings per SI). Models and handicappers split.'},
+{b:'Raptors moneyline',px:'72¢',g:'Wizards at Raptors',why:'Dimers has 74.4% against the 72¢ Polymarket price, 2.4 points, but I found no sportsbook price and no second model beyond the scores feed at 72.5%, so item 2 and the price check fail.'},
+{b:'Wizards +7.5',px:'49¢',g:'Wizards at Raptors',why:'Dimers has Wizards +7.5 covering 55.0%, but that is the only model, the price found is a prediction-market quote, and no handicapper or injury page was read for it.'},
+{b:'Islanders moneyline',px:'+122',g:'Capitals at Islanders',why:'TheSpread rates it a Lean at 48.3% against 45.0% needed, but Dimers has the Islanders at 44.9%, below break-even, and Ilya Sorokin is not confirmed as the starter.'},
+{b:'Islanders +1.5',px:'-208',g:'Capitals at Islanders',why:'Dimers has 67.1% against 67.5% needed at -208, so there is no edge, and the Islanders goalie is unconfirmed.'},
+{b:'Utah +1.5',px:'not found',g:'Utah vs Miami, Fiesta Bowl',why:'Covers lists it as its top pick, and the line moved from Miami -3 to Miami -1 at TheSpread, but no model gives a probability for it, splits are near even, and Miami has CB OJ Frederique Jr. doubtful and RB CharMar Brown out.'},
+{b:'Over 43.5',px:'-110',g:'Penn State vs Kentucky, Music City Bowl',why:'SportsLine’s model gives 59%, but that is the only source, the page is partly paywalled, and Kentucky QB Kenny Minchey is reported to be entering the transfer portal, leaving the starter unclear.'}
 ];
 function rpass(){el('passbox').innerHTML='<p class="hint" style="margin:0 0 6px">Games and prices I looked at and left off the card, with the reason. Skipping a bet with no edge is part of the process.</p>'+PASS.map(function(x){return '<div class="ps"><b>'+x.b+'</b><span class="pxs">'+x.px+'</span><div class="game">'+x.g+'</div><p>'+x.why+'</p></div>'}).join('')}
 function CK(p){return [p.sp==='NHL'?'Starting goalies confirmed':p.sp==='NBA Cup'?'Injury report and late scratches checked':'Lineup and injury news checked','Line is at or better than the play-to price','Stake is no bigger than the amount shown']}
